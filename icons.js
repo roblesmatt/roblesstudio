@@ -44,7 +44,6 @@
       [data-active="true"],
       [data-selected="true"] {
         background-color: #434039;
-        border-color: #7E6337;
         border-radius: 7px;
       }
 

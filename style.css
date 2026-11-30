@@ -37,7 +37,7 @@
   --btn-size: 36px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   :root {
     --hud-margin: 10px;
     --hud-row-1: 10px;
@@ -217,7 +217,6 @@ body {
 }
 
 /* Gaveta expansível horizontalmente no mobile para Módulos (esquerda) e Estágios (direita) */
-
 @media (max-width: 480px) {
   .hud-top-left,
   .hud-top-right {
@@ -234,7 +233,7 @@ body {
 
   .hud-top-left:not(.is-mobile-expanded):not(.is-open) .tool-btn.is-active::after,
   .hud-top-right:not(.is-mobile-expanded):not(.is-open) .tool-btn.is-active::after {
-    content: "";
+    content: none;
     position: absolute;
     bottom: 2px;
     width: 8px;
@@ -441,7 +440,7 @@ body {
   text-align: right;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   .hud-top-left .tool-btn,
   .hud-top-center .tool-btn,
   .hud-top-right .tool-btn,
@@ -1020,7 +1019,10 @@ hr,
   overflow: hidden;
 }
 
-/* Barra interna de sub-abas dentro do painel (Contenção #B1AD9D conforme guia) */
+/* Barra superior de abas do Inspector: sem cápsula contínua na linha inteira */
+.rset-card > .rset-top-tabs,
+.history-card > .history-tabs-bar,
+.rctx-wrap .rctx-card > .rctx-tabs,
 .rset-top-tabs,
 .history-tabs-bar,
 .rctx-wrap .rctx-tabs {
@@ -1028,11 +1030,11 @@ hr,
   grid-template-columns: repeat(6, 1fr);
   align-items: center;
   gap: 4px;
-  background: var(--surface-container);
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 4px;
-  margin-bottom: 10px;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 0 4px !important;
+  margin-bottom: 8px;
 }
 
 .rset-main-tab,
@@ -1042,7 +1044,7 @@ hr,
   border: none;
   background: transparent;
   color: var(--ink-primary);
-  height: 30px;
+  height: 32px;
   border-radius: var(--radius-btn);
   font-size: 11px;
   font-weight: 700;
@@ -1063,8 +1065,23 @@ hr,
 .rset-main-tab.is-active,
 .history-tab-btn.is-active,
 .rctx-wrap .rctx-tab.is-active {
-  background: var(--ink-primary);
-  color: var(--surface-base);
+  background: var(--ink-primary) !important;
+  color: var(--surface-base) !important;
+  border-radius: var(--radius-btn) !important;
+}
+
+.rset-main-tab.is-active svg,
+.history-tab-btn.is-active svg,
+.rctx-wrap .rctx-tab.is-active svg {
+  stroke: var(--surface-base) !important;
+}
+
+/* Mantém barras secundárias internas (não a primeira barra de abas) com cápsula #B1AD9D */
+.rset-card .rset-top-tabs:not(:first-child),
+.history-card .history-tabs-bar:not(:first-child) {
+  background: var(--surface-container) !important;
+  padding: 4px !important;
+  border-radius: var(--radius-pill) !important;
 }
 
 /* Cabeçalho & Linha Separadora de Sessão */
@@ -1377,7 +1394,7 @@ hr,
   font-size: 11.5px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   .rset-wrap,
   .rexp-backdrop,
   .rctx-wrap,
@@ -1460,3 +1477,5 @@ hr,
   outline: 1.5px solid var(--ink-primary);
   outline-offset: 2px;
 }
+
+
