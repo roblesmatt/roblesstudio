@@ -218,7 +218,7 @@ body {
 
 /* Gaveta expansível horizontalmente no mobile para Módulos (esquerda) e Estágios (direita) */
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   .hud-top-left,
   .hud-top-right {
     z-index: 38 !important;

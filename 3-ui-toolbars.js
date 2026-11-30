@@ -15,7 +15,7 @@
   let rightDrawerObserver = null;
 
   const isMobileViewport = () =>
-    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+    typeof window !== "undefined" && window.matchMedia("(max-width: 480px)").matches;
 
   const getIcon = (key, group, fallback) =>
     window.RoblesIcons?.get?.(key, group) || fallback;
