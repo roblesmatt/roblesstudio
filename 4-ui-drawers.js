@@ -2,7 +2,6 @@
   const Core = window.RoblesCore;
   if (!Core) return;
 
-  let barEl = null;
   let drawerEl = null;
   let layerSearch = "";
 
@@ -18,27 +17,7 @@
     ];
   }
 
-  function ensureElements() {
-    if (!barEl) {
-      barEl = document.createElement("div");
-      barEl.id = "core-bottom-right-bar";
-      barEl.className = "hud-pill";
-      barEl.innerHTML = `
-        <button type="button" class="tool-btn" data-mode="layers" title="Camadas & StudioLink">${Core.ICONS.layers}</button>
-        <button type="button" class="tool-btn" data-mode="measures" title="Medidas">${Core.ICONS.measures}</button>
-        <button type="button" class="tool-btn" data-mode="history" title="Histórico">${Core.ICONS.historyTab}</button>
-      `;
-      barEl.querySelectorAll("[data-mode]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const mode = btn.dataset.mode;
-          Core.state.activeBottomDrawer = Core.state.activeBottomDrawer === mode ? null : mode;
-          render();
-        });
-      });
-      document.querySelector(".viewport, .studio-shell, body")?.appendChild(barEl);
-    }
-
+  function ensureDrawer() {
     if (!drawerEl) {
       drawerEl = document.createElement("aside");
       drawerEl.id = "core-bottom-drawer";
@@ -47,12 +26,6 @@
 
     const mobile = Core.isMobile();
     const isHistory = Core.state.activeBottomDrawer === "history";
-
-    barEl.style.cssText = `
-      position:fixed; display:inline-flex; flex-direction:row; align-items:center;
-      bottom:${mobile ? "10px" : "14px"}; right:${mobile ? "10px" : "14px"};
-      gap:${mobile ? "2px" : "4px"}; padding:${mobile ? "3px" : "4px"}; z-index:31;
-    `;
 
     if (isHistory) {
       drawerEl.className = "history-popover-wrap";
@@ -104,9 +77,8 @@
   }
 
   function render() {
-    ensureElements();
+    ensureDrawer();
     const mode = Core.state.activeBottomDrawer;
-    barEl.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("is-active", b.dataset.mode === mode));
     if (!mode) return;
 
     if (mode === "layers") {
@@ -302,4 +274,3 @@
   Core.on("ui:update", render);
   window.addEventListener("resize", render);
   render();
-})();

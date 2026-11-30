@@ -408,47 +408,11 @@
     }
   }
 
-  // Vincula ao 1º ícone da barra inferior direita (layouts de importação por contexto)
-  document.addEventListener(
-    "click",
-    (e) => {
-      const bottomRight = e.target.closest?.(".hud-bottom-right, #core-bottom-right-bar");
-      if (!bottomRight) return;
-
-      const btn = e.target.closest?.("button, .tool-btn");
-      if (!btn) return;
-
-      const actionAttr = (
-        btn.dataset.drawer ||
-        btn.dataset.action ||
-        btn.dataset.footer ||
-        ""
-      ).toLowerCase();
-
-      if (actionAttr.includes("import") || actionAttr.includes("preset") || actionAttr === "layers") {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        toggle();
-        return;
-      }
-
-      const buttons = Array.from(bottomRight.querySelectorAll("button, .tool-btn"));
-      if (buttons.indexOf(btn) === 0) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        toggle();
-      } else if (buttons.indexOf(btn) >= 1) {
-        close();
-      }
-    },
-    true
-  );
-
   // Fecha ao clicar fora
   document.addEventListener("click", (e) => {
     if (!isOpen || !drawerEl) return;
     if (drawerEl.contains(e.target)) return;
-    if (e.target.closest?.(".hud-bottom-right, #core-bottom-right-bar")) return;
+    if (e.target.closest?.(".hud-bottom-right, #core-bottom-right-bar, [data-insp-bridge='import']")) return;
     close();
   });
 

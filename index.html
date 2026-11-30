@@ -98,6 +98,199 @@
           </button>
         </nav>
 
+        <!-- Barra Central Inferior (Globais: 1f a 6f) -->
+        <nav
+          id="bottom-global-bar"
+          class="floating-bar bottom-center-bar"
+          aria-label="Ferramentas Globais Inferiores"
+        >
+          <button
+            type="button"
+            class="bar-btn"
+            data-global-action="1f-select"
+            title="Seleção"
+          >
+            <span class="icon-slot" data-icon="select"></span>
+          </button>
+          <button
+            type="button"
+            class="bar-btn"
+            data-global-action="2f-stroke"
+            title="Traçado"
+          >
+            <span class="icon-slot" data-icon="stroke"></span>
+          </button>
+          <button
+            type="button"
+            class="bar-btn color-trigger"
+            data-global-action="3f-color"
+            title="Cor"
+          >
+            <span class="color-swatch-active" id="global-active-color"></span>
+          </button>
+          <button
+            type="button"
+            class="bar-btn"
+            data-global-action="4f-move"
+            title="Mover"
+          >
+            <span class="icon-slot" data-icon="move"></span>
+          </button>
+          <button
+            type="button"
+            class="bar-btn"
+            data-global-action="5f-typography"
+            title="Tipografia"
+          >
+            <span class="icon-slot" data-icon="typography"></span>
+          </button>
+          <button
+            type="button"
+            class="bar-btn"
+            id="btn-global-adjust"
+            data-global-action="6f-adjust"
+            title="Ajuste e Transformação"
+          >
+            <span class="icon-slot" data-icon="adjust"></span>
+          </button>
+
+          <!-- Popover Expansível do 6f (Ajuste) -->
+          <div
+            id="popover-global-adjust"
+            class="floating-popover hidden"
+            role="dialog"
+            aria-label="Painel de Ajuste"
+          >
+            <!-- Alinhar e Espaçar -->
+            <div class="popover-section">
+              <span class="popover-label">Alinhar & Espaçar</span>
+              <div class="popover-row">
+                <button
+                  type="button"
+                  data-adjust="align-left"
+                  title="Alinhar à Esquerda"
+                >
+                  ⇤
+                </button>
+                <button
+                  type="button"
+                  data-adjust="align-center-h"
+                  title="Centralizar Horizontal"
+                >
+                  ↔
+                </button>
+                <button
+                  type="button"
+                  data-adjust="align-right"
+                  title="Alinhar à Direita"
+                >
+                  ⇥
+                </button>
+                <button
+                  type="button"
+                  data-adjust="align-top"
+                  title="Alinhar ao Topo"
+                >
+                  ⇡
+                </button>
+                <button
+                  type="button"
+                  data-adjust="align-center-v"
+                  title="Centralizar Vertical"
+                >
+                  ↕
+                </button>
+                <button
+                  type="button"
+                  data-adjust="align-bottom"
+                  title="Alinhar à Base"
+                >
+                  ⇣
+                </button>
+              </div>
+              <div class="popover-row">
+                <button
+                  type="button"
+                  data-adjust="distribute-h"
+                  title="Distribuir Horizontal"
+                >
+                  ⫴
+                </button>
+                <button
+                  type="button"
+                  data-adjust="distribute-v"
+                  title="Distribuir Vertical"
+                >
+                  ⫶
+                </button>
+                <button
+                  type="button"
+                  data-adjust="rotate-cw"
+                  title="Girar 90° Horário"
+                >
+                  ↻
+                </button>
+                <button
+                  type="button"
+                  data-adjust="rotate-ccw"
+                  title="Girar 90° Anti-horário"
+                >
+                  ↺
+                </button>
+                <button
+                  type="button"
+                  data-adjust="flip-h"
+                  title="Espelhar Horizontal"
+                >
+                  ⇆
+                </button>
+                <button
+                  type="button"
+                  data-adjust="flip-v"
+                  title="Espelhar Vertical"
+                >
+                  ⇅
+                </button>
+              </div>
+            </div>
+
+            <!-- Transformar / Dimensões / Posição -->
+            <div class="popover-section">
+              <span class="popover-label">Transformar</span>
+              <div class="transform-grid">
+                <label
+                  >X <input type="number" id="tf-x" step="1" value="0"
+                /></label>
+                <label
+                  >Y <input type="number" id="tf-y" step="1" value="0"
+                /></label>
+                <label
+                  >L
+                  <input type="number" id="tf-w" step="1" min="1" value="100"
+                /></label>
+                <label
+                  >A
+                  <input type="number" id="tf-h" step="1" min="1" value="100"
+                /></label>
+                <button
+                  type="button"
+                  id="tf-lock-ratio"
+                  class="active"
+                  title="Bloquear Proporção"
+                >
+                  🔗
+                </button>
+                <label
+                  >R° <input type="number" id="tf-r" step="1" value="0"
+                /></label>
+                <label
+                  >S° <input type="number" id="tf-s" step="1" value="0"
+                /></label>
+              </div>
+            </div>
+          </div>
+        </nav>
+
         <!-- Topo direito: Luzes / Materiais / Visualização -->
         <nav
           class="hud-pill hud-top-right"
@@ -234,10 +427,10 @@
     <script src="4-ui-drawers.js"></script>
     <script src="5-viewport-engine.js"></script>
     <script src="0-ui-home.js"></script>
-    <script src="0-ui-settings.js"></script>
-    <script src="0-ui-export.js"></script>
-    <script src="0-ui-importar.js"></script>
-    <script src="0-ui-presets.js"></script>
+    <script src="0-ui-inspector-settings.js"></script>
+    <script src="0-ui-inspector-export.js"></script>
+    <script src="0-ui-inspector-importar.js"></script>
+    <script src="0-ui-inspector-presets.js"></script>
     <script src="0-ui-inspector-history.js"></script>
     <script src="0-ui-inspector-layers.js"></script>
     <script src="0-ui-inspector-style.js"></script>

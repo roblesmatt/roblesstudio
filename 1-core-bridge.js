@@ -118,6 +118,8 @@
     "3d": { w: 4.0, h: 2.2, d: 3.0 },
   };
 
+  const COLOR_SWATCHES = ["#3d2d2d", "#38bdf8", "#22c55e", "#f59e0b", "#ef4444", "#CEC8B8"];
+
   function normalizeAreaId(areaOrTab) {
     if (!areaOrTab) return state?.activeArea || "vector";
     if (areaOrTab === "sketch") return "pixel";
@@ -137,9 +139,14 @@
       blendMode: "Normal",
       dirty: true,
       cacheCanvas: createCacheCanvas(512, 512),
+      transform: { x: 0, y: 0, width: 100, height: 100, rotation: 0, skew: 0 },
       payload: {},
       ...raw,
     };
+
+    if (!node.transform) {
+      node.transform = { x: 0, y: 0, width: 100, height: 100, rotation: 0, skew: 0 };
+    }
 
     if (!node.payload || Object.keys(node.payload).length === 0) {
       if (node.area === "vector") {
@@ -195,9 +202,11 @@
     activePreset: "Traço Limpo",
     activeLeftAction: "transform",
     activeSecondaryAction: "tf-move",
+    activeBottomAction: "1f-select",
     activeBottomDrawer: null,
     activeHistoryTab: "vector",
     selectedLayerId: "l-vec-path",
+    activeColor: "#3d2d2d",
     historyEntries: [],
     settings: { showGrid: true, snapEnabled: true, exportScale: 1, liveSync2Dto3D: true },
     timeline: { currentTime: 0, fps: 30, playing: true, lastTick: performance.now() },
@@ -326,8 +335,88 @@
       this.invalidateAll();
     },
 
-    dispatchCommand(command) {
+    getActiveSelectionBounds() {
+      const node = this.findLayer(state.selectedLayerId);
+      const tf = node?.transform || { x: 0, y: 0, width: 100, height: 100, rotation: 0, skew: 0 };
+      return { ...tf };
+    },
+
+    applyAdjustOperation(operation) {
+      const node = this.findLayer(state.selectedLayerId);
+      const tf = node?.transform || { x: 0, y: 0, width: 100, height: 100, rotation: 0, skew: 0 };
+
+      switch (operation) {
+        case "align-left":
+          tf.x = -120;
+          break;
+        case "align-center-h":
+          tf.x = 0;
+          break;
+        case "align-right":
+          tf.x = 120;
+          break;
+        case "align-top":
+          tf.y = -90;
+          break;
+        case "align-center-v":
+          tf.y = 0;
+          break;
+        case "align-bottom":
+          tf.y = 90;
+          break;
+        case "distribute-h":
+          tf.x = Math.round(tf.x + 20);
+          break;
+        case "distribute-v":
+          tf.y = Math.round(tf.y + 20);
+          break;
+        case "rotate-cw":
+          tf.rotation = ((Number(tf.rotation) || 0) + 90) % 360;
+          break;
+        case "rotate-ccw":
+          tf.rotation = (((Number(tf.rotation) || 0) - 90) % 360 + 360) % 360;
+          break;
+        case "flip-h":
+          tf.skew = -(Number(tf.skew) || 0);
+          break;
+        case "flip-v":
+          tf.rotation = ((Number(tf.rotation) || 0) + 180) % 360;
+          break;
+        default:
+          break;
+      }
+
+      if (node) {
+        node.transform = tf;
+        node.dirty = true;
+      }
+      state.selectionBounds = { ...tf };
+      this.emit("selection:changed", tf);
+    },
+
+    applyTransformValues(payload = {}) {
+      const node = this.findLayer(state.selectedLayerId);
+      const prev = node?.transform || { x: 0, y: 0, width: 100, height: 100, rotation: 0, skew: 0 };
+      const next = {
+        x: Number.isFinite(Number(payload.x)) ? Number(payload.x) : prev.x,
+        y: Number.isFinite(Number(payload.y)) ? Number(payload.y) : prev.y,
+        width: Math.max(1, Number.isFinite(Number(payload.width)) ? Number(payload.width) : prev.width),
+        height: Math.max(1, Number.isFinite(Number(payload.height)) ? Number(payload.height) : prev.height),
+        rotation: Number.isFinite(Number(payload.rotation)) ? Number(payload.rotation) : prev.rotation,
+        skew: Number.isFinite(Number(payload.skew)) ? Number(payload.skew) : prev.skew,
+      };
+
+      if (node) {
+        node.transform = next;
+        node.dirty = true;
+      }
+      state.selectionBounds = { ...next };
+      this.emit("selection:changed", next);
+    },
+
+    dispatchCommand(command, payload = {}) {
       const area = state.activeArea;
+
       if (command === "snap") {
         state.settings.snapEnabled = !state.settings.snapEnabled;
         this.recordHistory(
@@ -340,14 +429,59 @@
         return;
       }
 
+      if (command === "color") {
+        const idx = COLOR_SWATCHES.indexOf(state.activeColor);
+        const nextColor = payload.color || COLOR_SWATCHES[(idx + 1) % COLOR_SWATCHES.length];
+        state.activeColor = nextColor;
+        const node = this.findLayer(state.selectedLayerId);
+        if (node) {
+          if (area === "3d" && node.payload) node.payload.color = nextColor;
+          if (area === "vector" && Array.isArray(node.payload?.paths)) {
+            node.payload.paths.forEach((p) => { p.stroke = nextColor; });
+          }
+          node.dirty = true;
+        }
+        this.recordHistory(area, `Cor · ${nextColor}`, {
+          layerId: node?.id,
+          params: { color: nextColor },
+        });
+        this.emit("ui:update");
+        this.emit("render:request");
+        return;
+      }
+
+      if (command === "adjust" && payload?.operation) {
+        this.applyAdjustOperation(payload.operation);
+        const tf = this.getActiveSelectionBounds();
+        this.recordHistory(area, `Ajuste · ${payload.operation}`, {
+          layerId: state.selectedLayerId,
+          params: { x: tf.x, y: tf.y, rotation: tf.rotation, skew: tf.skew },
+        });
+        this.emit("ui:update");
+        this.emit("render:request");
+        return;
+      }
+
+      if (command === "transform") {
+        this.applyTransformValues(payload);
+        const tf = this.getActiveSelectionBounds();
+        this.recordHistory(area, `Transformar (${tf.width}×${tf.height} · ${tf.rotation}°)`, {
+          layerId: state.selectedLayerId,
+          params: { x: tf.x, y: tf.y, w: tf.width, h: tf.height, rotation: tf.rotation, skew: tf.skew },
+        });
+        this.emit("ui:update");
+        this.emit("render:request");
+        return;
+      }
+
       const prevCount = state.historyEntries.length;
       const activeMod = modules[area];
 
       if (activeMod && typeof activeMod.onCommand === "function") {
-        activeMod.onCommand(command);
+        activeMod.onCommand(command, payload);
       }
 
-      // Garante registo paramétrico mesmo se a persona não chamou recordHistory internamente
+      // Garante registo paramétrico mesmo se o módulo não chamou recordHistory internamente
       if (state.historyEntries.length === prevCount) {
         this.recordHistory(area, `Ação · ${command}`, {
           layerId: DEFAULT_LAYER_BY_AREA[area] || state.selectedLayerId,
@@ -529,7 +663,6 @@
         state.measuresByArea[area].scale = params.scale;
       }
 
-      // Isolamento sincronizado entre camadas da área
       if (entry.isolated && layer) {
         this.walkLayers((n) => {
           if (n.kind === "item" && n.area === area) {
@@ -680,7 +813,6 @@
     },
   };
 
-  // Passo inicial para o histórico nunca abrir vazio
   RoblesCore.recordHistory("vector", "Aberto · Novo projeto", {
     layerId: "l-vec-path",
     params: { strokeWidth: 3, scale: 100 },
