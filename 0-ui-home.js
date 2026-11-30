@@ -4,6 +4,10 @@
 
   const INDEX_KEY = "robles_studio_projects_v1";
   const PROJECT_PREFIX = "robles_studio_doc_";
+  const THEME_KEY = "robli_theme_mode";
+
+  const ICON_MOON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const ICON_SUN = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
 
   const TEMPLATES = [
     {
@@ -57,6 +61,64 @@
   let activeTab = "home"; // home | recent | templates | favorites
   let currentProjectId = null;
 
+  function isDarkThemeActive() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark") return true;
+      if (saved === "light") return false;
+    } catch (_) {}
+    return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches || false;
+  }
+
+  function syncThemeButtons() {
+    const dark = isDarkThemeActive();
+    document.querySelectorAll(".robles-theme-toggle").forEach((btn) => {
+      btn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+      btn.title = dark ? "Modo claro" : "Modo escuro";
+      btn.setAttribute("aria-label", dark ? "Alternar para modo claro" : "Alternar para modo escuro");
+      btn.setAttribute("aria-pressed", String(dark));
+    });
+  }
+
+  function isDarkThemeActive() {
+    if (document.documentElement.dataset.theme === "dark" || document.documentElement.classList.contains("theme-dark")) {
+      return true;
+    }
+    if (document.documentElement.dataset.theme === "light" || document.documentElement.classList.contains("theme-light")) {
+      return false;
+    }
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === "dark") return true;
+      if (saved === "light") return false;
+    } catch (_) {}
+    return false;
+  }
+
+  function syncThemeButtons(dark = isDarkThemeActive()) {
+    document.querySelectorAll(".robles-theme-toggle").forEach((btn) => {
+      btn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+      btn.title = dark ? "Modo claro" : "Modo escuro";
+      btn.setAttribute("aria-label", dark ? "Alternar para modo claro" : "Alternar para modo escuro");
+      btn.setAttribute("aria-pressed", String(dark));
+    });
+  }
+
+  function applyThemeMode(dark) {
+    const mode = dark ? "dark" : "light";
+    [document.documentElement, document.body].forEach((el) => {
+      if (!el) return;
+      el.dataset.theme = mode;
+      el.classList.toggle("theme-dark", dark);
+      el.classList.toggle("theme-light", !dark);
+    });
+    try {
+      localStorage.setItem(THEME_KEY, mode);
+    } catch (_) {}
+    syncThemeButtons(dark);
+    Core.emit?.("theme:change", { dark, mode });
+    Core.emit?.("render:request");
+  }
   function loadIndex() {
     try {
       const raw = localStorage.getItem(INDEX_KEY);
@@ -523,6 +585,7 @@
         </nav>
 
         <div class="robles-home-actions">
+          <button type="button" class="robles-theme-toggle" data-toggle-theme></button>
           ${
             currentProjectId
               ? `<button type="button" class="robles-home-btn" data-resume>Continuar atual</button>`
@@ -540,6 +603,13 @@
         ${bodyHtml}
       </main>
     `;
+
+    syncThemeButtons();
+
+    homeEl.querySelector("[data-toggle-theme]")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyThemeMode(!isDarkThemeActive());
+    });
 
     homeEl.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -632,7 +702,12 @@
     saveCurrentProject,
     openNewProjectModal,
     getCurrentProjectId: () => currentProjectId,
+    setTheme: applyThemeMode,
+    isDarkTheme: isDarkThemeActive,
   };
+
+  // Aplica o tema guardado logo na inicialização
+  applyThemeMode(isDarkThemeActive());
 
   // Abre no ecrã inicial ao carregar a aplicação
   if (document.readyState === "loading") {

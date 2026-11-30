@@ -1408,74 +1408,41 @@ hr,
 }
 
 /* ==========================================================================
-   RÉGUA SEGMENTADA HORIZONTAL (BARRINHAS)
+   MODO ESCURO (INVERSÃO DA PALETA #CEC8B8 / #3F3F37 / #B1AD9D)
    ========================================================================== */
-.rs-ruler-box {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 6px 6px;
-  border-radius: var(--radius-chip);
-  cursor: default;
-  transition: background-color 0.12s ease;
+html[data-theme="dark"],
+html.theme-dark,
+body[data-theme="dark"],
+body.theme-dark {
+  --surface-base: #3F3F37 !important;
+  --ink-primary: #CEC8B8 !important;
+  --surface-container: #525248 !important;
+
+  --border-line: rgba(206, 200, 184, 0.35) !important;
+  --border-hairline: rgba(206, 200, 184, 0.25) !important;
 }
-.rs-ruler-box:hover {
-  background: rgba(177, 173, 157, 0.35);
-}
-.rs-ruler-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.rs-ruler-label {
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-primary);
-}
-.rs-ruler-val {
-  font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink-primary);
+
+/* Botão de tema na tela de início */
+.robles-theme-toggle {
+  appearance: none;
+  border: 1px solid var(--border-line);
   background: var(--surface-container);
-  padding: 2px 7px;
-  border-radius: var(--radius-chip);
-  font-variant-numeric: tabular-nums;
-}
-.rs-ruler-track {
-  position: relative;
-  width: 100%;
-  height: 18px;
-  cursor: ew-resize;
-  touch-action: none;
-  user-select: none;
-  --pct: 0%;
-  background: linear-gradient(
-    to right,
-    var(--ink-primary) 0%,
-    var(--ink-primary) var(--pct),
-    var(--surface-container) var(--pct),
-    var(--surface-container) 100%
-  );
-  -webkit-mask-image: repeating-linear-gradient(
-    to right,
-    #000 0px,
-    #000 3px,
-    transparent 3px,
-    transparent 7px
-  );
-  mask-image: repeating-linear-gradient(
-    to right,
-    #000 0px,
-    #000 3px,
-    transparent 3px,
-    transparent 7px
-  );
-}
-.rs-ruler-track:focus-visible {
-  outline: 1.5px solid var(--ink-primary);
-  outline-offset: 2px;
+  color: var(--ink-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
-
+.robles-theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
