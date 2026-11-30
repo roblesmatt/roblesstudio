@@ -186,6 +186,7 @@ body {
   background: var(--surface-container) !important;
   border-radius: var(--radius-pill) !important;
   padding: 4px !important;
+  transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.2s ease, padding 0.2s ease;
 }
 
 /* 2. TOPO CENTRO: Ações Globais (1e a 6e) */
@@ -212,6 +213,65 @@ body {
   background: var(--surface-container) !important;
   border-radius: var(--radius-pill) !important;
   padding: 4px !important;
+  transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.2s ease, padding 0.2s ease;
+}
+
+/* Gaveta expansível horizontalmente no mobile para Módulos (esquerda) e Estágios (direita) */
+
+@media (max-width: 768px) {
+  .hud-top-left,
+  .hud-top-right {
+    z-index: 38 !important;
+    gap: 0px !important;
+    max-width: calc(var(--btn-size) + 12px);
+    overflow: hidden;
+  }
+
+  .hud-top-left:not(.is-mobile-expanded):not(.is-open) .tool-btn:not(.is-active),
+  .hud-top-right:not(.is-mobile-expanded):not(.is-open) .tool-btn:not(.is-active) {
+    display: none !important;
+  }
+
+  .hud-top-left:not(.is-mobile-expanded):not(.is-open) .tool-btn.is-active::after,
+  .hud-top-right:not(.is-mobile-expanded):not(.is-open) .tool-btn.is-active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 8px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--surface-base);
+    opacity: 0.85;
+  }
+
+  .hud-top-left.is-mobile-expanded,
+  .hud-top-left.is-open,
+  .hud-top-right.is-mobile-expanded,
+  .hud-top-right.is-open {
+    gap: 4px !important;
+    max-width: calc(100vw - 20px);
+    overflow: visible;
+    z-index: 44 !important;
+  }
+
+  .hud-top-left.is-mobile-expanded .tool-btn,
+  .hud-top-left.is-open .tool-btn,
+  .hud-top-right.is-mobile-expanded .tool-btn,
+  .hud-top-right.is-open .tool-btn {
+    display: inline-flex !important;
+    animation: rsMobileDrawerReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes rsMobileDrawerReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* Estilo unificado dos botões de Módulo (Top-Left) e Estágio (Top-Right) conforme guia */

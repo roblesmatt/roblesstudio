@@ -1,3 +1,5 @@
+// 3-ui-toolbars.js — Barras Globais e Gaveta Expansível de Estágios (.hud-top-right) no Mobile
+
 (() => {
   const Core = window.RoblesCore;
   if (!Core) return;
@@ -8,11 +10,111 @@
   let bottomLeftBar = document.getElementById("core-bottom-left-bar");
   let bottomRightBar = document.getElementById("core-bottom-right-bar");
 
+  let isRightDrawerExpanded = false;
+  let rightDrawerBoundEl = null;
+  let rightDrawerObserver = null;
+
+  const isMobileViewport = () =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+
   const getIcon = (key, group, fallback) =>
     window.RoblesIcons?.get?.(key, group) || fallback;
 
   const SVG = (d) =>
     `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+  function getVisibleRightStageBars() {
+    return Array.from(document.querySelectorAll(".hud-top-right")).filter((el) => {
+      const style = window.getComputedStyle(el);
+      return style.display !== "none" && style.visibility !== "hidden";
+    });
+  }
+
+  function applyRightDrawerStateToBar(bar, expanded) {
+    if (!bar) return;
+    bar.classList.toggle("is-mobile-expanded", expanded);
+    bar.classList.toggle("is-open", expanded);
+
+    if (!isMobileViewport()) {
+      bar.style.maxWidth = "";
+      bar.style.overflow = "";
+      bar.style.gap = "4px";
+      bar.querySelectorAll(".tool-btn").forEach((btn) => {
+        btn.style.display = "inline-flex";
+      });
+      return;
+    }
+
+    const buttons = Array.from(bar.querySelectorAll(".tool-btn"));
+    const activeBtn = bar.querySelector(".tool-btn.is-active") || buttons[0];
+
+    if (!expanded) {
+      bar.style.maxWidth = "44px";
+      bar.style.overflow = "hidden";
+      bar.style.gap = "0px";
+      buttons.forEach((btn) => {
+        btn.style.display = btn === activeBtn ? "inline-flex" : "none";
+      });
+    } else {
+      bar.style.maxWidth = "calc(100vw - 20px)";
+      bar.style.overflow = "visible";
+      bar.style.gap = "4px";
+      buttons.forEach((btn) => {
+        btn.style.display = "inline-flex";
+      });
+    }
+  }
+
+  function syncRightStageDrawer() {
+    const bars = getVisibleRightStageBars();
+    if (!bars.length) return;
+
+    if (!isMobileViewport()) {
+      isRightDrawerExpanded = false;
+    }
+
+    const expanded = isMobileViewport() && isRightDrawerExpanded;
+
+    bars.forEach((bar) => {
+      applyRightDrawerStateToBar(bar, expanded);
+
+      if (!bar.dataset.stageDrawerBound) {
+        bar.dataset.stageDrawerBound = "1";
+        bar.addEventListener(
+          "click",
+          (e) => {
+            if (!isMobileViewport()) return;
+
+            if (!isRightDrawerExpanded) {
+              e.preventDefault();
+              e.stopPropagation();
+              e.stopImmediatePropagation?.();
+              isRightDrawerExpanded = true;
+              syncRightStageDrawer();
+              return;
+            }
+
+            const clickedBtn = e.target.closest?.("button, .tool-btn");
+            if (clickedBtn && bar.contains(clickedBtn)) {
+              setTimeout(() => {
+                isRightDrawerExpanded = false;
+                syncRightStageDrawer();
+              }, 80);
+            }
+          },
+          true
+        );
+      }
+    });
+
+    if (!rightDrawerObserver && typeof MutationObserver !== "undefined") {
+      const targetRoot = document.querySelector(".viewport, .studio-shell, body") || document.body;
+      rightDrawerObserver = new MutationObserver(() => {
+        requestAnimationFrame(() => syncRightStageDrawer());
+      });
+      rightDrawerObserver.observe(targetRoot, { childList: true, subtree: true });
+    }
+  }
 
   // Barra Central Superior (1e a 6e)
   const GLOBAL_EDIT_ACTIONS = [
@@ -133,7 +235,7 @@
       Core.state?.activeColor ||
       Core.state?.style?.fill ||
       Core.state?.settings?.activeColor ||
-      "#3d2d2d"
+      "#3F3F37"
     );
   }
 
@@ -167,7 +269,7 @@
         </div>
         <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;">
           ${ADJUST_OPS.map((item) => `
-            <button type="button" class="tool-btn" data-adjust-op="${item.op}" title="${item.label}" style="width:100\%;height:28px;font-size:13px;">${item.icon}</button>
+            <button type="button" class="tool-btn" data-adjust-op="${item.op}" title="${item.label}" style="width:100%;height:28px;font-size:13px;">${item.icon}</button>
           `).join("")}
         </div>
         <div style="border-top:1px solid rgba(0,0,0,0.12);padding-top:6px;display:grid;grid-template-columns:1fr 1fr auto;gap:5px;align-items:center;">
@@ -385,6 +487,14 @@
     }
   }
 
+  document.addEventListener("click", (e) => {
+    if (!isRightDrawerExpanded) return;
+    const rightBar = document.querySelector(".hud-top-right");
+    if (rightBar && rightBar.contains(e.target)) return;
+    isRightDrawerExpanded = false;
+    syncRightStageDrawer();
+  });
+
   window.addEventListener("keydown", (e) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
     if (!(e.ctrlKey || e.metaKey)) return;
@@ -400,6 +510,7 @@
     renderTopCenterGlobalBar();
     renderBottomCenterGlobalBar();
     syncTransformInputs();
+    syncRightStageDrawer();
   });
   Core.on("selection:changed", syncTransformInputs);
 
@@ -407,10 +518,15 @@
   renderBottomCenterGlobalBar();
   renderBottomLeftHomeButton();
   renderBottomRightInspectorButton();
+  syncRightStageDrawer();
 
   window.addEventListener("resize", () => {
+    if (!isMobileViewport()) {
+      isRightDrawerExpanded = false;
+    }
     renderTopCenterGlobalBar();
     renderBottomCenterGlobalBar();
+    syncRightStageDrawer();
     Core.modules[Core.state.activeArea]?.renderBars?.();
   });
 })();
