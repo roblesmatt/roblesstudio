@@ -562,7 +562,13 @@
     rightBar.querySelectorAll("[data-vec-variant]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectVariant(btn.dataset.vecVariant);
+        const variantId = btn.dataset.vecVariant;
+        selectVariant(variantId);
+        const controls = window.RoblesStageControls?.vector?.[state.submode] || [];
+        if (controls.some((control) => !control.toolIds || control.toolIds.includes(variantId))) {
+          CORE()?.setExpandedSlider?.("vector", state.submode, variantId);
+          renderSecondaryRightBar();
+        }
       });
     });
     const toolContext = CORE()?.getToolContext?.("vector", state.submode);

@@ -330,7 +330,9 @@
     if (!variant) return;
 
     state.activeVariantByFamily[fam.id] = variant.id;
-    CORE()?.setToolSelection?.("3d", state.submode, "primary", fam.id);
+    if (CORE()?.getToolContext?.("3d", state.submode)?.primaryToolId !== fam.id) {
+      CORE()?.setToolSelection?.("3d", state.submode, "primary", fam.id);
+    }
     CORE()?.setToolSelection?.("3d", state.submode, "secondary", variant.id);
 
     // 1. PARAMÉTRICOS (SolidCraft)
@@ -976,7 +978,13 @@
     rightBar.querySelectorAll("[data-d3-variant]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectVariant(btn.dataset.d3Variant);
+        const variantId = btn.dataset.d3Variant;
+        selectVariant(variantId);
+        const controls = window.RoblesStageControls?.["3d"]?.[state.submode] || [];
+        if (controls.some((control) => !control.toolIds || control.toolIds.includes(variantId))) {
+          CORE()?.setExpandedSlider?.("3d", state.submode, variantId);
+          renderSecondaryRightBar();
+        }
       });
     });
     const toolContext = CORE()?.getToolContext?.("3d", state.submode);

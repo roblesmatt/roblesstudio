@@ -352,7 +352,9 @@ function animate(t, state) {
     if (!variant) return;
 
     state.activeVariantByFamily[fam.id] = variant.id;
-    CORE()?.setToolSelection?.("video", state.submode, "primary", fam.id);
+    if (CORE()?.getToolContext?.("video", state.submode)?.primaryToolId !== fam.id) {
+      CORE()?.setToolSelection?.("video", state.submode, "primary", fam.id);
+    }
     CORE()?.setToolSelection?.("video", state.submode, "secondary", variant.id);
     const clip = getSelectedClip();
 
@@ -693,7 +695,13 @@ function animate(t, state) {
     rightBar.querySelectorAll("[data-vid-variant]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectVariant(btn.dataset.vidVariant);
+        const variantId = btn.dataset.vidVariant;
+        selectVariant(variantId);
+        const controls = window.RoblesStageControls?.video?.[state.submode] || [];
+        if (controls.some((control) => !control.toolIds || control.toolIds.includes(variantId))) {
+          CORE()?.setExpandedSlider?.("video", state.submode, variantId);
+          renderSecondaryRightBar();
+        }
       });
     });
     const toolContext = CORE()?.getToolContext?.("video", state.submode);

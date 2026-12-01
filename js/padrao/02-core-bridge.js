@@ -837,21 +837,14 @@
       if (!isValidStageContext(area, stage)) return false;
 
       const context = this.getToolContext(area, stage);
+      const previousToolId = context[role === "primary" ? "primaryToolId" : "secondaryToolId"];
       context[role === "primary" ? "primaryToolId" : "secondaryToolId"] = toolId;
       if (role === "primary") {
         context.secondaryToolId = null;
         context.expandedSliderId = null;
-      } else {
-        const areaId = normalizeAreaId(area);
-        const controls = window.RoblesStageControls?.[areaId]?.[stage] || [];
-        const hasControls = controls.some(
-          (control) => !control.toolIds || control.toolIds.includes(toolId)
-        );
-        const sliderId = hasControls ? toolId : null;
-        if (context.expandedSliderId !== sliderId) {
-          context.expandedSliderId = sliderId;
-          this.emit("slider:expanded", { area: areaId, stage, sliderId });
-        }
+      } else if (previousToolId !== toolId && context.expandedSliderId !== null) {
+        context.expandedSliderId = null;
+        this.emit("slider:expanded", { area: normalizeAreaId(area), stage, sliderId: null });
       }
       this.emit("tool:changed", { area, stage, role, toolId });
       return true;

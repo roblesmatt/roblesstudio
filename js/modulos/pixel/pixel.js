@@ -177,7 +177,9 @@
     if (!variant) return;
 
     state.activeVariantByFamily[fam.id] = variant.id;
-    CORE()?.setToolSelection?.("pixel", state.submode, "primary", fam.id);
+    if (CORE()?.getToolContext?.("pixel", state.submode)?.primaryToolId !== fam.id) {
+      CORE()?.setToolSelection?.("pixel", state.submode, "primary", fam.id);
+    }
     CORE()?.setToolSelection?.("pixel", state.submode, "secondary", variant.id);
 
     // Ações imediatas de MANIPULAÇÃO (PhotoCraft)
@@ -423,7 +425,13 @@
     rightBar.querySelectorAll("[data-px-variant]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        selectVariant(btn.dataset.pxVariant);
+        const variantId = btn.dataset.pxVariant;
+        selectVariant(variantId);
+        const controls = window.RoblesStageControls?.pixel?.[state.submode] || [];
+        if (controls.some((control) => !control.toolIds || control.toolIds.includes(variantId))) {
+          CORE()?.setExpandedSlider?.("pixel", state.submode, variantId);
+          renderSecondaryRightBar();
+        }
       });
     });
     const toolContext = CORE()?.getToolContext?.("pixel", state.submode);
