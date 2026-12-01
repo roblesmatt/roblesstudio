@@ -118,6 +118,10 @@
   right: var(--hud-margin) !important;
   left: auto !important;
   flex-direction: row !important;
+  background: var(--surface-container) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 4px !important;
+  transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), gap 0.2s ease, padding 0.2s ease;
 }
 
 /* Gaveta expansível horizontalmente no mobile para Módulos (esquerda) e Estágios (direita) */
