@@ -1,0 +1,61 @@
+/* ==========================================================================
+   ROBLI STUDIO — TOKENS DE DESIGN
+   Paleta Oficial: #CEC8B8 (Superfície) | #3F3F37 (Tinta/Ativo) | #B1AD9D (Contenção)
+   ========================================================================== */
+:root {
+  /* Cores Principais da Guia Visual */
+  --surface-base: #CEC8B8;
+  --ink-primary: #3F3F37;
+  --surface-container: #B1AD9D;
+
+  /* Aliases Semânticos & Retrocompatibilidade */
+  --bg-viewport: var(--surface-base);
+  --hud-bg: var(--surface-base);
+  --hud-border: transparent;
+  --hud-hover: var(--surface-container);
+  --text-icon: var(--ink-primary);
+  --accent-amber: var(--surface-base);
+  --accent-amber-bg: var(--ink-primary);
+  --border-line: rgba(63, 63, 55, 0.35);
+  --border-hairline: rgba(63, 63, 55, 0.25);
+  --button-muted-background: var(--surface-container);
+  --button-active-background: var(--ink-primary);
+  --button-active-foreground: var(--surface-base);
+  --panel-background: var(--surface-base);
+  --panel-outline: var(--border-line);
+  --session-divider: var(--border-line);
+
+  /* Eixos 3D */
+  --axis-x: #ef4444;
+  --axis-y: #22c55e;
+  --axis-z: #3b82f6;
+
+  /* Raios & Métricas */
+  --radius-panel: 14px;
+  --radius-pill: 11px;
+  --radius-btn: 9px;
+  --radius-chip: 7px;
+  --tool-slider-panel-width: 280px;
+  --tool-slider-panel-max-height: min(560px, calc(100dvh - 100px));
+  --tool-slider-gap: 8px;
+  --tool-control-transition: 180ms ease;
+  --global-panel-width: 256px;
+  --global-panel-height: 232px;
+
+  --hud-margin: 14px;
+  --hud-row-1: 14px;
+  --hud-row-2: 64px;
+  --hud-bottom: 14px;
+  --btn-size: 36px;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --hud-margin: 10px;
+    --hud-row-1: 10px;
+    --hud-row-2: 56px;
+    --hud-bottom: 10px;
+    --btn-size: 32px;
+  }
+}
+

@@ -1,0 +1,39 @@
+/* ==========================================================================
+   MODO ESCURO (INVERSÃO DA PALETA #CEC8B8 / #3F3F37 / #B1AD9D)
+   ========================================================================== */
+html[data-theme="dark"],
+html.theme-dark,
+body[data-theme="dark"],
+body.theme-dark {
+  --surface-base: #3F3F37 !important;
+  --ink-primary: #CEC8B8 !important;
+  --surface-container: #525248 !important;
+
+  --border-line: rgba(206, 200, 184, 0.35) !important;
+  --border-hairline: rgba(206, 200, 184, 0.25) !important;
+}
+
+/* Botão de tema na tela de início */
+.robles-theme-toggle {
+  appearance: none;
+  border: 1px solid var(--border-line);
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.robles-theme-toggle svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

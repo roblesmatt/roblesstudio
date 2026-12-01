@@ -1,7 +1,10 @@
 // Aumente a versão a cada atualização dos arquivos (v1 -> v2 -> v3 ...)
-const CACHE = 'robles-v15';
+const CACHE = 'robles-v16';
 const FILES = [
   './', './index.html', './style.css', './manifest.webmanifest',
+  './styles/tokens.css', './styles/base.css', './styles/hud.css',
+  './styles/controls.css', './styles/home.css', './styles/inspector.css',
+  './styles/theme.css',
   './js/padrao/01-icons.js', './js/padrao/02-core-bridge.js', './js/padrao/03-robli-document.js',
   './js/ui/01-personas.js', './js/ui/02-toolbars.js',
   './js/ui/toolbars/panels/bottom/01-selection.js', './js/ui/toolbars/panels/bottom/02-stroke.js',
