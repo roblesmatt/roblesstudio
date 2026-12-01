@@ -98,199 +98,6 @@
           </button>
         </nav>
 
-        <!-- Barra Central Inferior (Globais: 1f a 6f) -->
-        <nav
-          id="bottom-global-bar"
-          class="floating-bar bottom-center-bar"
-          aria-label="Ferramentas Globais Inferiores"
-        >
-          <button
-            type="button"
-            class="bar-btn"
-            data-global-action="1f-select"
-            title="Seleção"
-          >
-            <span class="icon-slot" data-icon="select"></span>
-          </button>
-          <button
-            type="button"
-            class="bar-btn"
-            data-global-action="2f-stroke"
-            title="Traçado"
-          >
-            <span class="icon-slot" data-icon="stroke"></span>
-          </button>
-          <button
-            type="button"
-            class="bar-btn color-trigger"
-            data-global-action="3f-color"
-            title="Cor"
-          >
-            <span class="color-swatch-active" id="global-active-color"></span>
-          </button>
-          <button
-            type="button"
-            class="bar-btn"
-            data-global-action="4f-move"
-            title="Mover"
-          >
-            <span class="icon-slot" data-icon="move"></span>
-          </button>
-          <button
-            type="button"
-            class="bar-btn"
-            data-global-action="5f-typography"
-            title="Tipografia"
-          >
-            <span class="icon-slot" data-icon="typography"></span>
-          </button>
-          <button
-            type="button"
-            class="bar-btn"
-            id="btn-global-adjust"
-            data-global-action="6f-adjust"
-            title="Ajuste e Transformação"
-          >
-            <span class="icon-slot" data-icon="adjust"></span>
-          </button>
-
-          <!-- Popover Expansível do 6f (Ajuste) -->
-          <div
-            id="popover-global-adjust"
-            class="floating-popover hidden"
-            role="dialog"
-            aria-label="Painel de Ajuste"
-          >
-            <!-- Alinhar e Espaçar -->
-            <div class="popover-section">
-              <span class="popover-label">Alinhar & Espaçar</span>
-              <div class="popover-row">
-                <button
-                  type="button"
-                  data-adjust="align-left"
-                  title="Alinhar à Esquerda"
-                >
-                  ⇤
-                </button>
-                <button
-                  type="button"
-                  data-adjust="align-center-h"
-                  title="Centralizar Horizontal"
-                >
-                  ↔
-                </button>
-                <button
-                  type="button"
-                  data-adjust="align-right"
-                  title="Alinhar à Direita"
-                >
-                  ⇥
-                </button>
-                <button
-                  type="button"
-                  data-adjust="align-top"
-                  title="Alinhar ao Topo"
-                >
-                  ⇡
-                </button>
-                <button
-                  type="button"
-                  data-adjust="align-center-v"
-                  title="Centralizar Vertical"
-                >
-                  ↕
-                </button>
-                <button
-                  type="button"
-                  data-adjust="align-bottom"
-                  title="Alinhar à Base"
-                >
-                  ⇣
-                </button>
-              </div>
-              <div class="popover-row">
-                <button
-                  type="button"
-                  data-adjust="distribute-h"
-                  title="Distribuir Horizontal"
-                >
-                  ⫴
-                </button>
-                <button
-                  type="button"
-                  data-adjust="distribute-v"
-                  title="Distribuir Vertical"
-                >
-                  ⫶
-                </button>
-                <button
-                  type="button"
-                  data-adjust="rotate-cw"
-                  title="Girar 90° Horário"
-                >
-                  ↻
-                </button>
-                <button
-                  type="button"
-                  data-adjust="rotate-ccw"
-                  title="Girar 90° Anti-horário"
-                >
-                  ↺
-                </button>
-                <button
-                  type="button"
-                  data-adjust="flip-h"
-                  title="Espelhar Horizontal"
-                >
-                  ⇆
-                </button>
-                <button
-                  type="button"
-                  data-adjust="flip-v"
-                  title="Espelhar Vertical"
-                >
-                  ⇅
-                </button>
-              </div>
-            </div>
-
-            <!-- Transformar / Dimensões / Posição -->
-            <div class="popover-section">
-              <span class="popover-label">Transformar</span>
-              <div class="transform-grid">
-                <label
-                  >X <input type="number" id="tf-x" step="1" value="0"
-                /></label>
-                <label
-                  >Y <input type="number" id="tf-y" step="1" value="0"
-                /></label>
-                <label
-                  >L
-                  <input type="number" id="tf-w" step="1" min="1" value="100"
-                /></label>
-                <label
-                  >A
-                  <input type="number" id="tf-h" step="1" min="1" value="100"
-                /></label>
-                <button
-                  type="button"
-                  id="tf-lock-ratio"
-                  class="active"
-                  title="Bloquear Proporção"
-                >
-                  🔗
-                </button>
-                <label
-                  >R° <input type="number" id="tf-r" step="1" value="0"
-                /></label>
-                <label
-                  >S° <input type="number" id="tf-s" step="1" value="0"
-                /></label>
-              </div>
-            </div>
-          </div>
-        </nav>
-
         <!-- Topo direito: Luzes / Materiais / Visualização -->
         <nav
           class="hud-pill hud-top-right"
@@ -387,7 +194,7 @@
       </main>
     </div>
 
-    <script src="icons.js"></script>
+    <script src="js/padrao/01-icons.js"></script>
     <script>
       (() => {
         if (!window.RoblesIcons || typeof window.RoblesIcons.get !== "function")
@@ -421,31 +228,76 @@
       })();
     </script>
 
-    <script src="1-core-bridge.js"></script>
-    <script src="2-ui-personas.js"></script>
-    <script src="3-ui-toolbars.js"></script>
-    <script src="4-ui-drawers.js"></script>
-    <script src="5-viewport-engine.js"></script>
-    <script src="0-ui-home.js"></script>
-    <script src="0-ui-inspector-settings.js"></script>
-    <script src="0-ui-inspector-export.js"></script>
-    <script src="0-ui-inspector-importar.js"></script>
-    <script src="0-ui-inspector-presets.js"></script>
-    <script src="0-ui-inspector-history.js"></script>
-    <script src="0-ui-inspector-layers.js"></script>
-    <script src="0-ui-inspector-style.js"></script>
-    <script src="0-ui-inspector.js"></script>
+    <script src="js/padrao/02-core-bridge.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/02-sliders.js"></script>
+    <script src="js/modulos/vetor/estagios/tipografia/02-sliders.js"></script>
+    <script src="js/modulos/vetor/estagios/layout/02-sliders.js"></script>
+    <script src="js/modulos/pixel/estagios/manipulacao/02-sliders.js"></script>
+    <script src="js/modulos/pixel/estagios/fotografia/02-sliders.js"></script>
+    <script src="js/modulos/pixel/estagios/pintura/02-sliders.js"></script>
+    <script src="js/modulos/video/estagios/clipe/02-sliders.js"></script>
+    <script src="js/modulos/video/estagios/motion/02-sliders.js"></script>
+    <script src="js/modulos/video/estagios/3d/02-sliders.js"></script>
+    <script src="js/modulos/3d/estagios/parametricos/02-sliders.js"></script>
+    <script src="js/modulos/3d/estagios/hard-surface/02-sliders.js"></script>
+    <script src="js/modulos/3d/estagios/escultura/02-sliders.js"></script>
+    <script src="js/modulos/3d/estagios/renderizacao/02-sliders.js"></script>
+    <script src="js/padrao/03-robli-document.js"></script>
+    <script src="js/ui/01-personas.js"></script>
+    <script src="js/ui/02-toolbars.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/01-selection.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/02-stroke.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/03-color.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/04-move.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/05-typography.js"></script>
+    <script src="js/ui/toolbars/panels/bottom/06-adjust-transform.js"></script>
+    <script src="js/ui/toolbars/panels/top/01-undo.js"></script>
+    <script src="js/ui/toolbars/panels/top/02-copy.js"></script>
+    <script src="js/ui/toolbars/panels/top/03-paste.js"></script>
+    <script src="js/ui/toolbars/panels/top/04-group.js"></script>
+    <script src="js/ui/toolbars/panels/top/05-snap.js"></script>
+    <script src="js/ui/toolbars/panels/top/06-redo.js"></script>
+    <script src="js/ui/toolbars/01-global-top.js"></script>
+    <script src="js/ui/toolbars/02-global-bottom.js"></script>
+    <script src="js/ui/toolbars/03-tool-popovers.js"></script>
+    <script src="js/ui/03-toolbar-shell.js"></script>
+    <script src="js/ui/03-drawers.js"></script>
+    <script src="js/ui/04-viewport-engine.js"></script>
+    <script src="js/ui/05-home.js"></script>
+    <script src="js/ui/06-context-panels.js"></script>
+    <script src="js/inspector/00-inspector.js"></script>
+    <script src="js/inspector/01-layers.js"></script>
+    <script src="js/inspector/02-history.js"></script>
+    <script src="js/inspector/03-settings.js"></script>
+    <script src="js/inspector/04-importar.js"></script>
+    <script src="js/inspector/05-presets.js"></script>
+    <script src="js/inspector/06-style.js"></script>
+    <script src="js/inspector/07-export.js"></script>
 
     <!-- Módulo Vetorial (ferramentas primeiro, orquestrador depois) -->
-    <script src="js/vetor/01-move.js"></script>
-    <script src="js/vetor/02-artboard.js"></script>
-    <script src="js/vetor/03-corner.js"></script>
-    <script src="js/vetor/04-contour.js"></script>
-    <script src="js/vetor/vetor.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/01-move.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/02-artboard.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/03-corner.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/04-contour.js"></script>
+    <script src="js/modulos/vetor/estagios/padrao/05-formas.js"></script>
+    <script src="js/modulos/vetor/vetor.js"></script>
 
-    <script src="pixel.js"></script>
-    <script src="video.js"></script>
-    <script src="3d.js"></script>
+    <script src="js/modulos/pixel/estagios/manipulacao/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/pixel/estagios/fotografia/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/pixel/estagios/pintura/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/pixel/pixel.js"></script>
+
+    <script src="js/modulos/video/estagios/clipe/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/video/estagios/motion/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/video/estagios/3d/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/video/video.js"></script>
+
+    <script src="js/modulos/3d/estagios/parametricos/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/3d/estagios/hard-surface/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/3d/estagios/escultura/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/3d/estagios/renderizacao/01-ferramentas-primarias-secundarias.js"></script>
+    <script src="js/modulos/3d/estagios/renderizacao/03.metal.js"></script>
+    <script src="js/modulos/3d/3d.js"></script>
 
     <script>
       if ("serviceWorker" in navigator) {
