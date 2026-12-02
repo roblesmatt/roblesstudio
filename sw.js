@@ -1,5 +1,5 @@
 // Aumente a versão a cada atualização dos arquivos (v1 -> v2 -> v3 ...)
-const CACHE = 'robles-v18';
+const CACHE = 'robles-v19';
 const FILES = [
   './', './index.html', './style.css', './manifest.webmanifest',
   './styles/tokens.css', './styles/base.css', './styles/hud.css',
