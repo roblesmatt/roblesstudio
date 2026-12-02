@@ -47,7 +47,7 @@
     },
     video: {
       label: "Robles Timeline Engine",
-      capabilities: ["timeline", "clips", "motion"],
+      capabilities: ["timeline", "clips", "animation", "3d"],
       controls: window.RoblesStageControls.video,
     },
     "3d": {

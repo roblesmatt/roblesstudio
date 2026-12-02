@@ -43,10 +43,10 @@
     brushFlow: 85,
     brushSmooth: 40,
     paperGrain: 25,
-    // Vídeo > Clipe & Motion
+    // Vídeo > Clipe & Animation
     transitionType: "dissolve",
     easingCurve: "cubic-out",
-    motionAmplitude: 12,
+    animationAmplitude: 12,
     // 3D > Modelagem, Sculpt & Render
     material3d: "sage-matte",
     roughness3d: 0.45,
@@ -289,8 +289,8 @@
       ],
     },
 
-    "video:motion": {
-      title: "Estilo · Motion",
+    "video:animation": {
+      title: "Estilo · Animation",
       sections: [
         {
           heading: "Aparência & Curva",
@@ -306,7 +306,7 @@
                 { value: "linear", label: "Linear" },
               ],
             },
-            { type: "range", key: "motionAmplitude", label: "Amplitude", min: 0, max: 100, step: 1, unit: "px" },
+            { type: "range", key: "animationAmplitude", label: "Amplitude", min: 0, max: 100, step: 1, unit: "px" },
           ],
         },
       ],
@@ -383,7 +383,7 @@
     if (val.includes("tipo") || val.includes("text") || val.includes("font")) return "tipografia";
     if (val.includes("layout") || val.includes("grid") || val.includes("artboard")) return "layouts";
     if (val.includes("pint") || val.includes("paint") || val.includes("sketch")) return "pintura";
-    if (val.includes("mot")) return "motion";
+    if (val.includes("anim")) return "animation";
     if (val.includes("sculpt") || val.includes("escult")) return "sculpt";
     if (val.includes("rend") || val.includes("luz")) return "render";
     return "normal";

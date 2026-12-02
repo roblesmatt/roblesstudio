@@ -1,24 +1,36 @@
-// 2-ui-personas.js — Barra Superior Esquerda (Módulos) com Gaveta Expansível no Mobile
-
 (() => {
   const Core = window.RoblesCore;
   if (!Core) return;
-
-  const nav = document.querySelector(".hud-top-left");
-  if (!nav) return;
 
   let isMobileExpanded = false;
 
   const isMobileViewport = () =>
     typeof window !== "undefined" && window.matchMedia("(max-width: 480px)").matches;
 
-  function syncExpandedClass() {
+  function ensureTopLeftNav() {
+    let nav = document.querySelector(".hud-top-left");
+    if (!nav) {
+      const host = document.querySelector(".viewport, .studio-shell, body");
+      if (!host) return null;
+      nav = document.createElement("nav");
+      nav.className = "hud-pill hud-top-left";
+      nav.setAttribute("aria-label", "Áreas do estúdio");
+      host.appendChild(nav);
+    }
+    return nav;
+  }
+
+  function syncExpandedClass(nav) {
+    if (!nav) return;
     const active = isMobileViewport() && isMobileExpanded;
     nav.classList.toggle("is-mobile-expanded", active);
     nav.classList.toggle("is-open", active);
   }
 
   function renderPersonasPanel() {
+    const nav = ensureTopLeftNav();
+    if (!nav) return;
+
     nav.innerHTML = Core.AREAS.map(
       (a) => `
       <button type="button" class="tool-btn hud-persona-btn ${Core.state.activeArea === a.id ? "is-active" : ""}" data-area="${a.id}" title="${a.title}">
@@ -26,7 +38,7 @@
       </button>`
     ).join("");
 
-    syncExpandedClass();
+    syncExpandedClass(nav);
 
     nav.querySelectorAll("[data-area]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
@@ -34,7 +46,7 @@
 
         if (isMobileViewport() && !isMobileExpanded) {
           isMobileExpanded = true;
-          syncExpandedClass();
+          syncExpandedClass(nav);
           return;
         }
 
@@ -45,7 +57,7 @@
 
         if (isMobileViewport()) {
           isMobileExpanded = false;
-          syncExpandedClass();
+          syncExpandedClass(nav);
         }
       });
     });
@@ -53,16 +65,17 @@
 
   document.addEventListener("click", (e) => {
     if (!isMobileExpanded) return;
-    if (nav.contains(e.target)) return;
+    const nav = document.querySelector(".hud-top-left");
+    if (nav && nav.contains(e.target)) return;
     isMobileExpanded = false;
-    syncExpandedClass();
+    syncExpandedClass(nav);
   });
 
   window.addEventListener("resize", () => {
     if (!isMobileViewport()) {
       isMobileExpanded = false;
     }
-    syncExpandedClass();
+    syncExpandedClass(document.querySelector(".hud-top-left"));
   });
 
   Core.on("ui:update", renderPersonasPanel);

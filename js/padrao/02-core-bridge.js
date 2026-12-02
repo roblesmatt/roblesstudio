@@ -117,7 +117,7 @@
     ],
     video: [
       { id: "clipe", label: "Clipe" },
-      { id: "motion", label: "Motion" },
+      { id: "animation", label: "Animation" },
       { id: "3d", label: "3D" },
     ],
     "3d": [
@@ -155,8 +155,8 @@
 
   const COLOR_SWATCHES = ["#3d2d2d", "#38bdf8", "#22c55e", "#f59e0b", "#ef4444", "#CEC8B8"];
 
-  function normalizeAreaId(areaOrTab) {
-    if (!areaOrTab) return state?.activeArea || "vector";
+  function normalizeAreaId(areaOrTab, currentArea = "vector") {
+    if (!areaOrTab) return currentArea || "vector";
     if (areaOrTab === "sketch") return "pixel";
     return AREAS.some((a) => a.id === areaOrTab) ? areaOrTab : "vector";
   }
@@ -231,6 +231,352 @@
     if (Array.isArray(node.sublayers)) node.sublayers = node.sublayers.map(hydrateSceneNode);
     return node;
   }
+
+  /* ========================================================================
+     HOST VETORIAL
+     ======================================================================== */
+  const VECTOR_SUBMODES = [
+    {
+      id: "normal",
+      label: "Normal · Prancheta Vetorial",
+      description: "Edição vetorial livre com prancheta e camadas.",
+      icon: ICONS.vector,
+    },
+    {
+      id: "typography",
+      label: "Tipografia · Estúdio de Fontes",
+      description: "Desenho de glifos com guias métricas tipográficas.",
+      icon: getIcon(
+        "text",
+        "vector",
+        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 6h14M12 6v13M8 19h8"/><line x1="3" y1="10" x2="21" y2="10" stroke-dasharray="2 2" opacity="0.65"/></svg>`
+      ),
+    },
+    {
+      id: "layout",
+      label: "Layout · Diagramação & Páginas",
+      description: "Composição editorial com colunas, margens e sangria.",
+      icon: getIcon(
+        "artboard",
+        "vector",
+        `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="4" y1="9" x2="20" y2="9"/></svg>`
+      ),
+    },
+  ];
+
+  const VECTOR_GLYPHS = ["A", "B", "C", "G", "N", "R", "S", "&", "7"];
+
+  const vectorWorkspaces = {
+    normal: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      artboard: { visible: true, width: 340, height: 340, label: "Prancheta Vetorial · 1080×1080" },
+      pivot: { x: 0, y: 0 },
+      selectedIndex: 0,
+      paths: [
+        {
+          id: "norm-apothecary-card",
+          type: "shape",
+          closed: true,
+          opacity: 1,
+          fill: "rgba(132, 152, 126, 0.24)",
+          stroke: "#3d2d2d",
+          strokeWidth: 2.2,
+          dash: [],
+          cornerRadius: 12,
+          gradient: "none",
+          points: [
+            { x: -105, y: -85 },
+            { x: 105, y: -85 },
+            { x: 105, y: 85 },
+            { x: -105, y: 85 },
+          ],
+        },
+        {
+          id: "norm-brand-text",
+          type: "text",
+          text: "ATELIER N° 07",
+          fontSize: 20,
+          opacity: 1,
+          x: 0,
+          y: 5,
+          fill: "#3d2d2d",
+          stroke: "#3d2d2d",
+          points: [{ x: 0, y: 5 }],
+        },
+      ],
+    },
+    typography: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      glyphIndex: 0,
+      customGlyphs: [],
+      activeLigature: "fi",
+      glyphBodySize: 24,
+      kerningTracking: 0,
+      advanceWidth: 220,
+      proofSize: 18,
+      previewWord: "ATELIER",
+      showWordBar: false,
+      selectedIndex: 0,
+      paths: [
+        {
+          id: "glyph-demo-stem",
+          type: "shape",
+          closed: true,
+          opacity: 1,
+          fill: "rgba(61, 45, 45, 0.85)",
+          stroke: "#3d2d2d",
+          strokeWidth: 1.5,
+          dash: [],
+          cornerRadius: 0,
+          gradient: "none",
+          points: [
+            { x: -12, y: -110 },
+            { x: 12, y: -110 },
+            { x: 75, y: 70 },
+            { x: 48, y: 70 },
+            { x: 0, y: -74 },
+            { x: -48, y: 70 },
+            { x: -75, y: 70 },
+          ],
+        },
+      ],
+    },
+    layout: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      frameKind: "textFrame",
+      page: {
+        width: 290,
+        height: 390,
+        columns: 2,
+        gutter: 12,
+        margin: 22,
+        showBleed: true,
+        label: "Página 1 · A4 Editorial",
+      },
+      selectedIndex: 0,
+      paths: [
+        {
+          id: "lay-header",
+          type: "textFrame",
+          title: "CABEÇALHO EDITORIAL",
+          body: "Formulação botânica & design industrial minimalista.",
+          opacity: 1,
+          fill: "rgba(255,255,255,0.65)",
+          stroke: "#3d2d2d",
+          points: [
+            { x: -122, y: -165 },
+            { x: 122, y: -165 },
+            { x: 122, y: -95 },
+            { x: -122, y: -95 },
+          ],
+        },
+        {
+          id: "lay-photo",
+          type: "imageFrame",
+          opacity: 1,
+          fill: "rgba(132, 152, 126, 0.18)",
+          stroke: "#3d2d2d",
+          points: [
+            { x: -122, y: -78 },
+            { x: -6, y: -78 },
+            { x: -6, y: 95 },
+            { x: -122, y: 95 },
+          ],
+        },
+      ],
+    },
+  };
+
+  const vectorState = {
+    submode: "normal",
+    activeFill: "rgba(132, 152, 126, 0.28)",
+    activeStroke: "#3d2d2d",
+    activeStrokeWidth: 2.2,
+    activeLineJoin: "round",
+    globalSelectedIndices: [0],
+    activeCornerRadius: 0,
+    polygonSides: 6,
+    activeDash: [],
+    gradientMode: "none",
+    rulerLine: null,
+    draftPoints: [],
+    dragStart: null,
+    dragLast: null,
+    draggedNodeIdx: -1,
+    showNodeHandles: false,
+    showOriginPivot: false,
+    _sidePopoverMode: null,
+    _typoPopoverMode: null,
+    _folhaPopoverMode: null,
+    undoStack: [],
+    redoStack: [],
+  };
+
+  /* ========================================================================
+     HOSTS PARA PIXEL, VÍDEO E 3D
+     ======================================================================== */
+  const PIXEL_SUBMODES = [
+    {
+      id: "manipulacao",
+      label: "Manipulação · Dobra & Liquefazer",
+      description: "Deformação orgânica, dobra e escala de pixels.",
+      icon: getIcon("subPxManipulacao", "pixel", ICONS.select),
+    },
+    {
+      id: "fotografia",
+      label: "Fotografia · Luz, Cor & Tonality",
+      description: "Ajustes fotográficos, exposição, contraste e balanço tonal.",
+      icon: getIcon("subPxFotografia", "pixel", ICONS.measures),
+    },
+    {
+      id: "pintura",
+      label: "Pintura · Pincel & Grade Raster",
+      description: "Pintura livre e em grade com controle de diâmetro, fluxo e cor.",
+      icon: getIcon("subPxPintura", "pixel", ICONS.pixel),
+    },
+  ];
+
+  const pixelWorkspaces = {
+    manipulacao: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      cellSize: 16,
+      brushSize: 48,
+      warpIntensity: 24,
+      scalePercent: 100,
+      featherRadius: 12,
+      interpolationMode: "bicubic",
+      liquifyBrushSize: 48,
+      liquifyPressure: 55,
+      liquifyDensity: 60,
+      liquifyMode: "forward",
+      strokes: [],
+    },
+    fotografia: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      cellSize: 16,
+      exposure: 0,
+      contrast: 0,
+      saturation: 0,
+      strokes: [],
+    },
+    pintura: {
+      activeFamilyId: null,
+      activeVariantByFamily: {},
+      cellSize: 16,
+      brushSize: 16,
+      flow: 100,
+      strokes: [],
+    },
+  };
+
+  const pixelState = {
+    submode: "manipulacao",
+    activeColor: "#22c55e",
+    dragStart: null,
+    dragLast: null,
+    _pxWarpPopoverMode: null,
+    _pxLiquifyPopoverMode: null,
+    undoStack: [],
+    redoStack: [],
+  };
+
+  const VIDEO_SUBMODES = [
+    {
+      id: "clipe",
+      label: "Clipe · Cortes & Linha do Tempo",
+      description: "Montagem de faixas, cortes e ritmo temporal.",
+      icon: ICONS.video,
+    },
+    {
+      id: "animation",
+      label: "Animation · Quadros & Movimento",
+      description: "Animação quadro a quadro e interpolação.",
+      icon: ICONS.layers,
+    },
+    {
+      id: "3d",
+      label: "3D · Câmera & Cena em Vídeo",
+      description: "Movimento de câmera e composição 3D na linha do tempo.",
+      icon: ICONS.cube3d,
+    },
+  ];
+
+  const videoWorkspaces = {
+    clipe: { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
+    animation: { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
+    "3d": { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
+  };
+
+  const videoState = {
+    submode: "clipe",
+    dragStart: null,
+    dragLast: null,
+  };
+
+  const THREE_D_SUBMODES = [
+    {
+      id: "parametricos",
+      label: "Paramétricos · Dimensões & Forma",
+      description: "Modelagem paramétrica por cotas e primitivas.",
+      icon: ICONS.cube3d,
+    },
+    {
+      id: "hardsurface",
+      label: "Hard Surface · Chanfro & Encaixe",
+      description: "Peças técnicas, chanfros e estruturas mecânicas.",
+      icon: ICONS.measures,
+    },
+    {
+      id: "escultura",
+      label: "Escultura · Volume & Superfície",
+      description: "Escultura orgânica e deformação de malha.",
+      icon: ICONS.hand,
+    },
+    {
+      id: "renderizacao",
+      label: "Renderização · Luz & Materiais",
+      description: "Acabamento visual, materiais e prévia de render.",
+      icon: ICONS.eye,
+    },
+  ];
+
+  const threeDWorkspaces = {
+    parametricos: { activeFamilyId: null, activeVariantByFamily: {}, shape: "box", dimensions: { w: 4, h: 2.2, d: 3 } },
+    hardsurface: { activeFamilyId: null, activeVariantByFamily: {}, shape: "plate", dimensions: { w: 4.6, h: 0.45, d: 3.6 } },
+    escultura: { activeFamilyId: null, activeVariantByFamily: {}, shape: "prism", dimensions: { w: 2.2, h: 2.8, d: 2.2 } },
+    renderizacao: { activeFamilyId: null, activeVariantByFamily: {}, shape: "box", dimensions: { w: 4, h: 2.2, d: 3 } },
+  };
+
+  const threeDState = {
+    submode: "parametricos",
+    dragStart: null,
+    dragLast: null,
+  };
+
+  function resetAllPopovers() {
+    vectorState._sidePopoverMode = null;
+    vectorState._typoPopoverMode = null;
+    vectorState._folhaPopoverMode = null;
+    pixelState._pxWarpPopoverMode = null;
+    pixelState._pxLiquifyPopoverMode = null;
+    ["robles-contour-side-popover", "robles-pixel-side-popover"].forEach((id) => {
+      const pop = document.getElementById(id);
+      if (pop) {
+        pop.style.display = "none";
+        pop._renderedKey = "";
+        pop._isDraggingTrack = false;
+      }
+    });
+  }
+
+  const initializedVectorTools = new Set();
+  const initializedAreaTools = new Set();
+  let vectorClipboard = null;
 
   const state = {
     activeArea: "vector",
@@ -383,6 +729,154 @@
   const modules = {};
   const listeners = new Map();
 
+  function getAreaConfig(areaId = state.activeArea) {
+    const area = normalizeAreaId(areaId, state.activeArea);
+    if (area === "pixel") {
+      return {
+        area: "pixel",
+        registryKey: "RoblesPixelTools",
+        submodes: PIXEL_SUBMODES,
+        workspaces: pixelWorkspaces,
+        toolState: pixelState,
+        submodeProp: "submode",
+        activeStage: state.activeStageByArea.pixel || pixelState.submode,
+        layerId: "l-px-canvas",
+      };
+    }
+    if (area === "video") {
+      return {
+        area: "video",
+        registryKey: "RoblesVideoTools",
+        submodes: VIDEO_SUBMODES,
+        workspaces: videoWorkspaces,
+        toolState: videoState,
+        submodeProp: "submode",
+        activeStage: state.activeStageByArea.video || videoState.submode,
+        layerId: "l-video-track",
+      };
+    }
+    if (area === "3d") {
+      return {
+        area: "3d",
+        registryKey: "Robles3DTools",
+        submodes: THREE_D_SUBMODES,
+        workspaces: threeDWorkspaces,
+        toolState: threeDState,
+        submodeProp: "submode",
+        activeStage: state.activeStageByArea["3d"] || threeDState.submode,
+        layerId: "l-param-base",
+      };
+    }
+    return {
+      area: "vector",
+      registryKey: "RoblesVectorTools",
+      submodes: VECTOR_SUBMODES,
+      workspaces: vectorWorkspaces,
+      toolState: vectorState,
+      submodeProp: "submode",
+      activeStage: state.activeStageByArea.vector || vectorState.submode,
+      layerId: "l-vec-path",
+    };
+  }
+
+  function getGenericWorkspace(cfg) {
+    const stage = cfg.activeStage;
+    if (!cfg.workspaces[stage]) {
+      cfg.workspaces[stage] = { activeFamilyId: null, activeVariantByFamily: {} };
+    }
+    return cfg.workspaces[stage];
+  }
+
+  function createGenericAreaContext(cfg) {
+    const ws = getGenericWorkspace(cfg);
+    const fam = getActiveGenericFamily(cfg);
+    const variant = getActiveGenericVariant(cfg, fam);
+    const selectedLayer = RoblesCore.findLayer(state.selectedLayerId) || RoblesCore.getLayersForArea(cfg.area)[0] || null;
+    return {
+      core: RoblesCore,
+      state: cfg.toolState,
+      ws,
+      workspaces: cfg.workspaces,
+      toolId: variant?.id || null,
+      getSelectedLayer: () => selectedLayer,
+      getSelectedPath: () => selectedLayer,
+      getPathBounds: (item) => {
+        const tf = item?.transform || { x: 0, y: 0, width: 100, height: 100 };
+        const hw = (tf.width || 100) / 2;
+        const hh = (tf.height || 100) / 2;
+        return {
+          minX: (tf.x || 0) - hw,
+          maxX: (tf.x || 0) + hw,
+          minY: (tf.y || 0) - hh,
+          maxY: (tf.y || 0) + hh,
+          cx: tf.x || 0,
+          cy: tf.y || 0,
+        };
+      },
+      snapshot: () => {
+        RoblesCore.recordHistory(cfg.area, `Edição · ${fam?.label || cfg.area}`, { layerId: cfg.layerId });
+      },
+      sync: () => {
+        RoblesCore.invalidateNode(cfg.layerId);
+        RoblesCore.emit("render:request");
+      },
+      renderBars: () => renderAreaBars(cfg.area),
+    };
+  }
+
+  function getGenericFamilies(cfg) {
+    const rawList = Array.isArray(window[cfg.registryKey]) ? window[cfg.registryKey] : [];
+    const list = rawList.length
+      ? rawList
+      : [
+          {
+            id: `${cfg.area}DefaultTool`,
+            submodes: cfg.submodes.map((s) => s.id),
+            label: `${cfg.area.toUpperCase()} · Ferramenta Base`,
+            description: "Ferramenta inicial da área ativa.",
+            icon: ICONS[cfg.area === "3d" ? "cube3d" : cfg.area] || ICONS.select,
+            variants: [
+              {
+                id: `${cfg.area}BaseVariant`,
+                label: "Modo Base",
+                description: "Interação direta na área de trabalho.",
+                icon: ICONS.select,
+              },
+            ],
+          },
+        ];
+
+    const filtered = list.filter(
+      (t) => t && (!t.submodes || t.submodes.includes(cfg.activeStage))
+    );
+    const activeSet = filtered.length ? filtered : list;
+
+    activeSet.forEach((fam) => {
+      const initKey = `${cfg.area}:${fam.id}`;
+      if (!fam.id || initializedAreaTools.has(initKey)) return;
+      initializedAreaTools.add(initKey);
+      if (fam.defaultWorkspace) {
+        Object.assign(getGenericWorkspace(cfg), JSON.parse(JSON.stringify(fam.defaultWorkspace)));
+      }
+      fam.onInit?.(createGenericAreaContext(cfg));
+    });
+    return activeSet;
+  }
+
+  function getActiveGenericFamily(cfg) {
+    const list = getGenericFamilies(cfg);
+    if (!list.length) return null;
+    const ws = getGenericWorkspace(cfg);
+    return list.find((f) => f.id === ws.activeFamilyId) || list[0];
+  }
+
+  function getActiveGenericVariant(cfg, family) {
+    if (!family || !Array.isArray(family.variants) || !family.variants.length) return null;
+    const ws = getGenericWorkspace(cfg);
+    const chosenId = ws.activeVariantByFamily?.[family.id] || family.variants[0].id;
+    return family.variants.find((v) => v.id === chosenId) || family.variants[0];
+  }
+
   const RoblesCore = {
     ICONS,
     AREAS,
@@ -440,10 +934,11 @@
       const area = state.activeArea;
       const candidates = this.getLayersForArea(area);
       const colorMatches = (node) => {
+        if (!color) return false;
         const payload = node.payload || {};
         const paths = Array.isArray(payload.paths) ? payload.paths : [];
         return [node.fill, node.stroke, node.color, payload.color, ...paths.flatMap((path) => [path.fill, path.stroke])]
-          .some((value) => typeof value === "string" && value.toLowerCase() === color.toLowerCase());
+          .some((value) => typeof value === "string" && value.toLowerCase() === String(color).toLowerCase());
       };
       const currentSelection = mode === "object" ? this.getSelectedLayers(area, true) : [];
       const selected = mode === "object"
@@ -504,8 +999,7 @@
         if (property === "strokeWidth") patch.strokeWidth = value;
         else if (property === "strokeStyle") {
           parameters.dash = value === "dash" ? [6, 4] : value === "dot" ? [1.5, 4.5] : [];
-        }
-        else if (property === "color") {
+        } else if (property === "color") {
           const target = settings.colorTarget === "stroke" ? "stroke" : "fill";
           settings[target === "stroke" ? "strokeColor" : "fillColor"] = value;
           patch[target] = value;
@@ -756,7 +1250,6 @@
         activeMod.onCommand(command, payload);
       }
 
-      // Garante registo paramétrico mesmo se o módulo não chamou recordHistory internamente
       if (state.historyEntries.length === prevCount) {
         this.recordHistory(area, `Ação · ${command}`, {
           layerId: DEFAULT_LAYER_BY_AREA[area] || state.selectedLayerId,
@@ -786,18 +1279,18 @@
       return AREAS.find((a) => a.id === id) || AREAS[0];
     },
 
-    getStageContext(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area)]) {
-      const normalizedArea = normalizeAreaId(area);
+    getStageContext(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
+      const normalizedArea = normalizeAreaId(area, state.activeArea);
       const normalizedStage = stage || DEFAULT_STAGE_BY_AREA[normalizedArea];
       return `${normalizedArea}:${normalizedStage}`;
     },
 
-    getStageMeta(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area)]) {
-      const normalizedArea = normalizeAreaId(area);
+    getStageMeta(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
+      const normalizedArea = normalizeAreaId(area, state.activeArea);
       return STAGES_BY_AREA[normalizedArea].find((item) => item.id === stage) || null;
     },
 
-    getStageLayout(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area)]) {
+    getStageLayout(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
       const contextId = this.getStageContext(area, stage);
       return state.layoutContextByStage[contextId] || {};
     },
@@ -818,7 +1311,7 @@
       return true;
     },
 
-    getToolContext(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area)]) {
+    getToolContext(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
       const contextId = this.getStageContext(area, stage);
       if (!state.toolContextByStage[contextId]) {
         state.toolContextByStage[contextId] = {
@@ -844,7 +1337,7 @@
         context.expandedSliderId = null;
       } else if (previousToolId !== toolId && context.expandedSliderId !== null) {
         context.expandedSliderId = null;
-        this.emit("slider:expanded", { area: normalizeAreaId(area), stage, sliderId: null });
+        this.emit("slider:expanded", { area: normalizeAreaId(area, state.activeArea), stage, sliderId: null });
       }
       this.emit("tool:changed", { area, stage, role, toolId });
       return true;
@@ -893,7 +1386,7 @@
     },
 
     getLayersForArea(areaId = state.activeArea) {
-      const target = normalizeAreaId(areaId);
+      const target = normalizeAreaId(areaId, state.activeArea);
       const result = [];
       this.walkLayers((node) => {
         if (node.kind === "item" && node.area === target) {
@@ -953,7 +1446,7 @@
     },
 
     recordHistory(areaOrTab, label, extra = {}) {
-      const area = normalizeAreaId(areaOrTab);
+      const area = normalizeAreaId(areaOrTab, state.activeArea);
       const tab = area === "pixel" ? "sketch" : area;
       const time = new Date().toLocaleTimeString("pt-BR", {
         hour: "2-digit",
@@ -997,7 +1490,7 @@
 
     applyHistoryEdit(entry) {
       if (!entry) return;
-      const area = normalizeAreaId(entry.area || entry.tab);
+      const area = normalizeAreaId(entry.area || entry.tab, state.activeArea);
 
       if (area && state.activeArea !== area) {
         this.setActiveArea(area);
@@ -1015,8 +1508,8 @@
 
       if (layer) {
         state.selectedLayerId = layer.id;
-       state.selectedLayerIds = [layer.id];
-       state.globalSelectionMode = "object";
+        state.selectedLayerIds = [layer.id];
+        state.globalSelectionMode = "object";
         state.selectedLayerByArea[area] = layer.id;
         layer.visible = entry.visible !== false;
         layer.isolated = Boolean(entry.isolated);
@@ -1086,8 +1579,9 @@
     },
 
     setActiveArea(nextArea) {
-      const normalized = normalizeAreaId(nextArea);
+      const normalized = normalizeAreaId(nextArea, state.activeArea);
       if (!AREAS.some((a) => a.id === normalized)) return;
+      resetAllPopovers();
       const previousArea = state.activeArea;
       if (state.selectedLayerId && this.findLayer(state.selectedLayerId)?.area === previousArea) {
         state.selectedLayerByArea[previousArea] = state.selectedLayerId;
@@ -1235,10 +1729,811 @@
     },
   };
 
+  /* --- Host Vetorial --- */
+  function vWs() {
+    return vectorWorkspaces[vectorState.submode];
+  }
+
+  function getVectorFamilies() {
+    const registered = Array.isArray(window.RoblesVectorTools) ? window.RoblesVectorTools : [];
+    const filtered = registered.filter(
+      (t) => t && (!t.submodes || t.submodes.includes(vectorState.submode))
+    );
+
+    filtered.forEach((fam) => {
+      if (!fam.id || initializedVectorTools.has(fam.id)) return;
+      initializedVectorTools.add(fam.id);
+      if (fam.defaultWorkspace && vectorWorkspaces[vectorState.submode]) {
+        Object.assign(vectorWorkspaces[vectorState.submode], JSON.parse(JSON.stringify(fam.defaultWorkspace)));
+      }
+      fam.onInit?.(createVectorContext());
+    });
+
+    return filtered;
+  }
+
+  function getActiveVectorFamily() {
+    const list = getVectorFamilies();
+    if (!list.length) return null;
+    return list.find((f) => f.id === vWs().activeFamilyId) || list[0];
+  }
+
+  function getActiveVectorVariant(family) {
+    if (!family || !Array.isArray(family.variants) || !family.variants.length) return null;
+    const chosenId = vWs().activeVariantByFamily?.[family.id] || family.variants[0].id;
+    return family.variants.find((v) => v.id === chosenId) || family.variants[0];
+  }
+
+  function vectorSnapshot() {
+    vectorState.undoStack.push(JSON.stringify(vWs().paths));
+    if (vectorState.undoStack.length > 40) vectorState.undoStack.shift();
+    vectorState.redoStack = [];
+  }
+
+  function syncVector() {
+    RoblesCore.invalidateNode("l-vec-path");
+    RoblesCore.emit("render:request");
+  }
+
+  function getVectorPathBounds(path) {
+    if (!path?.points?.length) return { minX: 0, maxX: 0, minY: 0, maxY: 0, cx: 0, cy: 0 };
+    if (path.type === "text" || path.type === "arcText") {
+      const hw = (path.text?.length || 4) * (path.fontSize || 20) * 0.34;
+      const hh = (path.fontSize || 20) * 0.7;
+      return { minX: path.x - hw, maxX: path.x + hw, minY: path.y - hh, maxY: path.y + hh, cx: path.x, cy: path.y };
+    }
+    const xs = path.points.map((p) => p.x);
+    const ys = path.points.map((p) => p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    return { minX, maxX, minY, maxY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+  }
+
+  function hitTestVectorPath(x, y) {
+    const list = vWs().paths;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = getVectorPathBounds(list[i]);
+      if (x >= b.minX - 12 && x <= b.maxX + 12 && y >= b.minY - 12 && y <= b.maxY + 12) return i;
+    }
+    return -1;
+  }
+
+  function buildVectorPolygonPoints(x0, y0, x1, y1, toolId, sides = 6) {
+    if (toolId === "shapeRect" || toolId === "layoutTextFrame" || toolId === "layoutImageFrame") {
+      return [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    }
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const rx = Math.abs(x1 - x0) / 2 || 4, ry = Math.abs(y1 - y0) / 2 || 4;
+    if (toolId === "shapeEllipse") {
+      return Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2;
+        return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+      });
+    }
+    if (toolId === "shapeTriangle") {
+      return [{ x: cx, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+    }
+    const count = Math.max(3, Math.min(12, Math.round(sides)));
+    if (toolId === "shapePoly") {
+      return Array.from({ length: count }, (_, i) => {
+        const a = (i / count) * Math.PI * 2 - Math.PI / 2;
+        return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+      });
+    }
+    return Array.from({ length: count * 2 }, (_, i) => {
+      const a = (i / (count * 2)) * Math.PI * 2 - Math.PI / 2;
+      const mult = i % 2 === 0 ? 1 : 0.45;
+      return { x: cx + Math.cos(a) * rx * mult, y: cy + Math.sin(a) * ry * mult };
+    });
+  }
+
+  function createVectorContext() {
+    const fam = getActiveVectorFamily();
+    const variant = getActiveVectorVariant(fam);
+    return {
+      core: RoblesCore,
+      state: vectorState,
+      ws: vWs(),
+      workspaces: vectorWorkspaces,
+      glyphs: VECTOR_GLYPHS,
+      toolId: variant?.id || null,
+      getSelectedPath: () => vWs().paths[vWs().selectedIndex] || null,
+      snapshot: vectorSnapshot,
+      sync: syncVector,
+      renderBars: () => renderAreaBars("vector"),
+      getPathBounds: getVectorPathBounds,
+      hitTestPath: hitTestVectorPath,
+      buildPolygonPoints: buildVectorPolygonPoints,
+    };
+  }
+
+  function renderTooltip(item) {
+    return `
+      <span class="tool-tip">
+        <img src="${item?.preview || ""}" alt="" />
+        <span class="tool-tip-body">
+          <strong class="tool-tip-title">${item?.label || ""}</strong>
+          <span class="tool-tip-desc">${item?.description || ""}</span>
+        </span>
+      </span>
+    `;
+  }
+
+  function setVectorSubmode(submodeId) {
+    if (!vectorWorkspaces[submodeId]) return;
+    resetAllPopovers();
+    vectorState.submode = submodeId;
+    RoblesCore.setActiveStage("vector", submodeId);
+
+    const fam = getActiveVectorFamily();
+    const variant = fam && getActiveVectorVariant(fam);
+    if (fam) {
+      vWs().activeFamilyId = fam.id;
+      RoblesCore.setToolSelection("vector", submodeId, "primary", fam.id);
+      if (variant) RoblesCore.setToolSelection("vector", submodeId, "secondary", variant.id);
+      fam.onSelectFamily?.(createVectorContext());
+    }
+
+    if (submodeId === "layout") {
+      const savedLayout = RoblesCore.getStageLayout("vector", "layout");
+      if (savedLayout?.page) {
+        vectorWorkspaces.layout.page = { gutter: 12, ...vectorWorkspaces.layout.page, ...savedLayout.page };
+      } else {
+        RoblesCore.setStageLayout("vector", "layout", { page: { ...vectorWorkspaces.layout.page } });
+      }
+    }
+
+    const meta = VECTOR_SUBMODES.find((m) => m.id === submodeId);
+    RoblesCore.recordHistory("vector", meta ? meta.label : submodeId);
+    renderAreaBars("vector");
+    syncVector();
+  }
+
+  function selectVectorFamily(familyId) {
+    const fam = getVectorFamilies().find((f) => f.id === familyId);
+    if (!fam) return;
+    resetAllPopovers();
+    vWs().activeFamilyId = fam.id;
+    RoblesCore.setToolSelection("vector", vectorState.submode, "primary", fam.id);
+    const variant = getActiveVectorVariant(fam);
+    if (variant) RoblesCore.setToolSelection("vector", vectorState.submode, "secondary", variant.id);
+    fam.onSelectFamily?.(createVectorContext());
+    renderAreaBars("vector");
+    syncVector();
+  }
+
+  function selectVectorVariant(variantId) {
+    const fam = getActiveVectorFamily();
+    if (!fam) return;
+    const variant = fam.variants?.find((v) => v.id === variantId);
+    if (!variant) return;
+    vWs().activeVariantByFamily[fam.id] = variant.id;
+    RoblesCore.setToolSelection("vector", vectorState.submode, "secondary", variant.id);
+    variant.onAction?.(createVectorContext());
+    renderAreaBars("vector");
+    syncVector();
+  }
+
+  function setGenericSubmode(areaId, stageId) {
+    const cfg = getAreaConfig(areaId);
+    if (cfg.area === "vector") return setVectorSubmode(stageId);
+    if (!cfg.submodes.some((s) => s.id === stageId)) return;
+
+    resetAllPopovers();
+    cfg.toolState[cfg.submodeProp] = stageId;
+    cfg.activeStage = stageId;
+    RoblesCore.setActiveStage(cfg.area, stageId);
+
+    const fam = getActiveGenericFamily(cfg);
+    const variant = fam && getActiveGenericVariant(cfg, fam);
+    if (fam) {
+      getGenericWorkspace(cfg).activeFamilyId = fam.id;
+      RoblesCore.setToolSelection(cfg.area, stageId, "primary", fam.id);
+      if (variant) RoblesCore.setToolSelection(cfg.area, stageId, "secondary", variant.id);
+      fam.onSelectFamily?.(createGenericAreaContext(cfg));
+    }
+
+    const meta = cfg.submodes.find((m) => m.id === stageId);
+    RoblesCore.recordHistory(cfg.area, meta ? meta.label : stageId, { layerId: cfg.layerId });
+    renderAreaBars(cfg.area);
+    RoblesCore.invalidateNode(cfg.layerId);
+    RoblesCore.emit("render:request");
+  }
+
+  function selectGenericFamily(areaId, familyId) {
+    const cfg = getAreaConfig(areaId);
+    if (cfg.area === "vector") return selectVectorFamily(familyId);
+    const fam = getGenericFamilies(cfg).find((f) => f.id === familyId);
+    if (!fam) return;
+
+    resetAllPopovers();
+    const ws = getGenericWorkspace(cfg);
+    ws.activeFamilyId = fam.id;
+    RoblesCore.setToolSelection(cfg.area, cfg.activeStage, "primary", fam.id);
+    const variant = getActiveGenericVariant(cfg, fam);
+    if (variant) RoblesCore.setToolSelection(cfg.area, cfg.activeStage, "secondary", variant.id);
+    fam.onSelectFamily?.(createGenericAreaContext(cfg));
+    renderAreaBars(cfg.area);
+    RoblesCore.invalidateNode(cfg.layerId);
+    RoblesCore.emit("render:request");
+  }
+
+  function selectGenericVariant(areaId, variantId) {
+    const cfg = getAreaConfig(areaId);
+    if (cfg.area === "vector") return selectVectorVariant(variantId);
+    const fam = getActiveGenericFamily(cfg);
+    if (!fam) return;
+    const variant = fam.variants?.find((v) => v.id === variantId);
+    if (!variant) return;
+
+    const ws = getGenericWorkspace(cfg);
+    ws.activeVariantByFamily = ws.activeVariantByFamily || {};
+    ws.activeVariantByFamily[fam.id] = variant.id;
+    RoblesCore.setToolSelection(cfg.area, cfg.activeStage, "secondary", variant.id);
+    variant.onAction?.(createGenericAreaContext(cfg));
+    renderAreaBars(cfg.area);
+    RoblesCore.invalidateNode(cfg.layerId);
+    RoblesCore.emit("render:request");
+  }
+
+  function renderAreaBars(targetArea = state.activeArea) {
+    const activeArea = normalizeAreaId(targetArea, state.activeArea);
+    if (activeArea !== state.activeArea) return;
+
+    let topRight = document.querySelector(".hud-top-right");
+    let leftBar = document.querySelector(".hud-left");
+    let rightBar = document.querySelector(".hud-right");
+    const host = document.querySelector(".viewport, .studio-shell, body");
+
+    if (!topRight && host) {
+      topRight = document.createElement("nav");
+      topRight.className = "hud-pill hud-top-right";
+      host.appendChild(topRight);
+    }
+    if (!leftBar && host) {
+      leftBar = document.createElement("aside");
+      leftBar.className = "hud-pill hud-left";
+      host.appendChild(leftBar);
+    }
+    if (!rightBar && host) {
+      rightBar = document.createElement("aside");
+      rightBar.className = "hud-pill hud-right";
+      host.appendChild(rightBar);
+    }
+
+    if (activeArea === "vector") {
+      if (topRight) {
+        topRight.style.display = "";
+        topRight.innerHTML = VECTOR_SUBMODES.map(
+          (mode) => `
+            <button type="button" class="tool-btn hud-persona-btn ${vectorState.submode === mode.id ? "is-active" : ""}" data-vec-submode="${mode.id}">
+              ${mode.icon}${renderTooltip(mode)}
+            </button>`
+        ).join("");
+        topRight.querySelectorAll("[data-vec-submode]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            setVectorSubmode(btn.dataset.vecSubmode);
+          });
+        });
+      }
+
+      const families = getVectorFamilies();
+      const activeFam = getActiveVectorFamily();
+
+      if (leftBar) {
+        leftBar.style.display = families.length ? "" : "none";
+        leftBar.innerHTML = families
+          .map((fam) => {
+            const activeVar = getActiveVectorVariant(fam);
+            return `
+              <button type="button" class="tool-btn ${activeFam?.id === fam.id ? "is-active" : ""}" data-vec-family="${fam.id}">
+                ${fam.icon || fam.variants?.[0]?.icon || activeVar?.icon || ""}${renderTooltip(fam)}
+              </button>`;
+          })
+          .join("");
+        leftBar.querySelectorAll("[data-vec-family]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectVectorFamily(btn.dataset.vecFamily);
+          });
+        });
+      }
+
+      if (rightBar) {
+        if (!activeFam || !Array.isArray(activeFam.variants)) {
+          rightBar.innerHTML = "";
+        } else {
+          const activeVar = getActiveVectorVariant(activeFam);
+          rightBar.innerHTML = activeFam.variants
+            .map(
+              (v) => `
+                <button type="button" class="tool-btn ${activeVar?.id === v.id ? "is-active" : ""}" data-vec-variant="${v.id}">
+                  ${v.icon}${renderTooltip(v)}
+                </button>`
+            )
+            .join("");
+          rightBar.querySelectorAll("[data-vec-variant]").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              selectVectorVariant(btn.dataset.vecVariant);
+            });
+          });
+          window.RoblesEngineRegistry?.renderControls?.(
+            rightBar,
+            "vector",
+            vectorState.submode,
+            activeVar?.id
+          );
+        }
+      }
+      return;
+    }
+
+    const cfg = getAreaConfig(activeArea);
+    if (topRight) {
+      topRight.style.display = "";
+      topRight.innerHTML = cfg.submodes
+        .map(
+          (mode) => `
+            <button type="button" class="tool-btn hud-persona-btn ${cfg.activeStage === mode.id ? "is-active" : ""}" data-area-submode="${mode.id}">
+              ${mode.icon}${renderTooltip(mode)}
+            </button>`
+        )
+        .join("");
+      topRight.querySelectorAll("[data-area-submode]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setGenericSubmode(activeArea, btn.dataset.areaSubmode);
+        });
+      });
+    }
+
+    const families = getGenericFamilies(cfg);
+    const activeFam = getActiveGenericFamily(cfg);
+
+    if (leftBar) {
+      leftBar.style.display = families.length ? "" : "none";
+      leftBar.innerHTML = families
+        .map((fam) => {
+          const activeVar = getActiveGenericVariant(cfg, fam);
+          return `
+            <button type="button" class="tool-btn ${activeFam?.id === fam.id ? "is-active" : ""}" data-area-family="${fam.id}">
+              ${fam.icon || fam.variants?.[0]?.icon || activeVar?.icon || ""}${renderTooltip(fam)}
+            </button>`;
+        })
+        .join("");
+      leftBar.querySelectorAll("[data-area-family]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectGenericFamily(activeArea, btn.dataset.areaFamily);
+        });
+      });
+    }
+
+    if (rightBar) {
+      if (!activeFam || !Array.isArray(activeFam.variants)) {
+        rightBar.innerHTML = "";
+      } else {
+        const activeVar = getActiveGenericVariant(cfg, activeFam);
+        rightBar.innerHTML = activeFam.variants
+          .map(
+            (v) => `
+              <button type="button" class="tool-btn ${activeVar?.id === v.id ? "is-active" : ""}" data-px-variant="${v.id}" data-pixel-variant="${v.id}" data-area-variant="${v.id}">
+                ${v.icon}${renderTooltip(v)}
+              </button>`
+          )
+          .join("");
+        rightBar.querySelectorAll("[data-area-variant]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectGenericVariant(activeArea, btn.dataset.areaVariant);
+          });
+        });
+        window.RoblesEngineRegistry?.renderControls?.(
+          rightBar,
+          activeArea,
+          cfg.activeStage,
+          activeVar?.id
+        );
+      }
+    }
+  }
+
+  function traceVectorPolygon(ctx, points, radius) {
+    if (!points || points.length < 2) return;
+    if (!radius || radius <= 0 || points.length < 3) {
+      ctx.beginPath();
+      points.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      return;
+    }
+    ctx.beginPath();
+    for (let i = 0; i < points.length; i++) {
+      const prev = points[(i - 1 + points.length) % points.length];
+      const curr = points[i];
+      const next = points[(i + 1) % points.length];
+      const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+      const v2x = next.x - curr.x, v2y = next.y - curr.y;
+      const len1 = Math.hypot(v1x, v1y) || 1, len2 = Math.hypot(v2x, v2y) || 1;
+      const r = Math.min(radius, len1 * 0.4, len2 * 0.4);
+      const p1x = curr.x + (v1x / len1) * r, p1y = curr.y + (v1y / len1) * r;
+      const p2x = curr.x + (v2x / len2) * r, p2y = curr.y + (v2y / len2) * r;
+      if (i === 0) ctx.moveTo(p1x, p1y);
+      else ctx.lineTo(p1x, p1y);
+      ctx.quadraticCurveTo(curr.x, curr.y, p2x, p2y);
+    }
+  }
+
+  function renderVectorBackdrop(ctx) {
+    if (vectorState.submode === "normal") {
+      const ab = vectorWorkspaces.normal.artboard;
+      if (!ab.visible) return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(61, 45, 45, 0.35)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-ab.width / 2, -ab.height / 2, ab.width, ab.height);
+      ctx.restore();
+    } else if (vectorState.submode === "typography") {
+      const tWs = vectorWorkspaces.typography;
+      const hw = (tWs.advanceWidth ?? 220) / 2;
+      const allGlyphs = [...VECTOR_GLYPHS, ...(Array.isArray(tWs.customGlyphs) ? tWs.customGlyphs : [])];
+      const glyphChar = allGlyphs[(tWs.glyphIndex ?? 0) % Math.max(1, allGlyphs.length)] || "A";
+      const hasCalibreOverlay = getActiveVectorFamily()?.id === "calibreGroup";
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(61, 45, 45, 0.42)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-hw, -145, tWs.advanceWidth ?? 220, 270);
+      ctx.fillStyle = "rgba(61, 45, 45, 0.08)";
+      ctx.font = "700 220px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(glyphChar, 0, 70);
+
+      const metrics = [
+        { y: -125, label: "ASCENDER", color: "rgba(59, 130, 246, 0.55)", dash: [4, 3] },
+        { y: -110, label: "CAP HEIGHT", color: "rgba(16, 185, 129, 0.65)", dash: [] },
+        { y: -42, label: "X-HEIGHT", color: "rgba(245, 158, 11, 0.65)", dash: [3, 3] },
+        { y: 70, label: "BASELINE", color: "rgba(239, 68, 68, 0.8)", dash: [] },
+        { y: 112, label: "DESCENDER", color: "rgba(59, 130, 246, 0.55)", dash: [4, 3] },
+      ];
+      ctx.font = "600 8.5px monospace";
+      ctx.textAlign = "left";
+      metrics.forEach((m) => {
+        ctx.strokeStyle = m.color;
+        ctx.lineWidth = 1;
+        ctx.setLineDash(m.dash);
+        ctx.beginPath();
+        ctx.moveTo(-hw - 18, m.y);
+        ctx.lineTo(hw + 18, m.y);
+        ctx.stroke();
+        ctx.fillStyle = m.color;
+        ctx.fillText(m.label, hw + 22, m.y + 3);
+      });
+      ctx.setLineDash([]);
+
+      if (!hasCalibreOverlay) {
+        ctx.fillStyle = "#3d2d2d";
+        ctx.font = "700 10px monospace";
+        ctx.fillText(`AFFONT · GLIFO '${glyphChar}' · LARGURA ${tWs.advanceWidth ?? 220}u`, -hw, -153);
+        if (tWs.showWordBar) {
+          ctx.fillStyle = "rgba(61, 45, 45, 0.9)";
+          ctx.fillRect(-hw, 135, tWs.advanceWidth ?? 220, 28);
+          ctx.fillStyle = "#f5f0e6";
+          ctx.font = `600 ${tWs.proofSize || 13}px Georgia, serif`;
+          ctx.textAlign = "center";
+          ctx.fillText(`${tWs.previewWord || "ATELIER"} · ${glyphChar}${glyphChar.toLowerCase()}`, 0, 153);
+        }
+      }
+      ctx.restore();
+    } else if (vectorState.submode === "layout") {
+      const pg = vectorWorkspaces.layout.page;
+      const hw = pg.width / 2, hh = pg.height / 2;
+      ctx.save();
+      if (pg.showBleed) {
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeRect(-hw - 10, -hh - 10, pg.width + 20, pg.height + 20);
+        ctx.setLineDash([]);
+      }
+      ctx.strokeStyle = "rgba(61, 45, 45, 0.45)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(-hw, -hh, pg.width, pg.height);
+      const m = pg.margin;
+      const innerW = pg.width - m * 2, innerH = pg.height - m * 2;
+      const gutter = pg.gutter ?? 12;
+      const cols = Math.max(1, pg.columns || 1);
+      const colW = Math.max(4, (innerW - gutter * (cols - 1)) / cols);
+      ctx.strokeStyle = "rgba(14, 165, 233, 0.45)";
+      ctx.lineWidth = 0.9;
+      for (let c = 0; c < cols; c++) {
+        ctx.strokeRect(-hw + m + c * (colW + gutter), -hh + m, colW, innerH);
+      }
+      ctx.restore();
+    }
+  }
+
+  function renderVectorScene(ctx) {
+    renderVectorBackdrop(ctx);
+    vWs().paths.forEach((path, idx) => {
+      const isSel = idx === vWs().selectedIndex || vectorState.globalSelectedIndices.includes(idx);
+      const b = getVectorPathBounds(path);
+      ctx.save();
+      ctx.globalAlpha = path.opacity ?? 1;
+
+      if (path.type === "imageFrame") {
+        if (path.imgEl) ctx.drawImage(path.imgEl, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+        else {
+          ctx.fillStyle = path.fill || "rgba(132, 152, 126, 0.16)";
+          ctx.strokeStyle = path.stroke || "#3d2d2d";
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+          ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+        }
+      } else if (path.type === "textFrame") {
+        ctx.fillStyle = path.fill || "rgba(255,255,255,0.6)";
+        ctx.strokeStyle = path.stroke || "#3d2d2d";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+        ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+        ctx.fillStyle = "#3d2d2d";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText(path.title || "QUADRO DE TEXTO", b.minX + 8, b.minY + 18);
+      } else if (path.type === "text") {
+        ctx.font = `700 ${path.fontSize || 20}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = path.fill || vectorState.activeStroke;
+        ctx.fillText(path.text || "TEXTO", path.x, path.y);
+      } else {
+        traceVectorPolygon(ctx, path.points, path.cornerRadius || 0);
+        if (path.closed) ctx.closePath();
+        const lineWidth = path.strokeWidth ?? vectorState.activeStrokeWidth;
+        const applyStroke = () => {
+          if (lineWidth <= 0) return;
+          ctx.strokeStyle = path.stroke || vectorState.activeStroke;
+          ctx.lineWidth = lineWidth;
+          ctx.lineCap = path.lineCap || "round";
+          ctx.lineJoin = path.lineJoin || vectorState.activeLineJoin || "round";
+          ctx.setLineDash(path.dash || []);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        };
+        if (path.strokeBehind && path.closed) {
+          applyStroke();
+          ctx.fillStyle = path.fill || vectorState.activeFill;
+          ctx.fill();
+        } else {
+          if (path.closed) {
+            ctx.fillStyle = path.fill || vectorState.activeFill;
+            ctx.fill();
+          }
+          applyStroke();
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      if (isSel) {
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(b.minX - 5, b.minY - 5, b.maxX - b.minX + 10, b.maxY - b.minY + 10);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    });
+
+    getActiveVectorFamily()?.renderOverlay?.(ctx, createVectorContext());
+  }
+
+  function cloneVectorItems(sources, offset = 0) {
+    return sources.map((source) => {
+      const imgRef = source.imgEl || null;
+      const copy = JSON.parse(JSON.stringify(source, (k, v) => (k === "imgEl" ? undefined : v)));
+      if (imgRef) copy.imgEl = imgRef;
+      copy.id = `item-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`;
+      if (offset !== 0) {
+        if (copy.type === "text" || copy.type === "arcText") {
+          copy.x = (copy.x || 0) + offset;
+          copy.y = (copy.y || 0) + offset;
+        }
+        if (Array.isArray(copy.points)) {
+          copy.points = copy.points.map((p) => ({ x: p.x + offset, y: p.y + offset }));
+        }
+      }
+      return copy;
+    });
+  }
+
+  const vectorHostApi = {
+    onCommand(cmd, payload = {}) {
+      const indices = (vectorState.globalSelectedIndices.length ? vectorState.globalSelectedIndices : [vWs().selectedIndex])
+        .filter((i) => Number.isInteger(i) && vWs().paths[i]);
+      if (cmd === "undo" && vectorState.undoStack.length) {
+        vectorState.redoStack.push(JSON.stringify(vWs().paths));
+        vWs().paths = JSON.parse(vectorState.undoStack.pop());
+      } else if (cmd === "redo" && vectorState.redoStack.length) {
+        vectorState.undoStack.push(JSON.stringify(vWs().paths));
+        vWs().paths = JSON.parse(vectorState.redoStack.pop());
+      } else if (cmd === "copy" && indices.length) {
+        vectorClipboard = cloneVectorItems(indices.map((i) => vWs().paths[i]));
+      } else if (cmd === "paste" && Array.isArray(vectorClipboard) && vectorClipboard.length) {
+        vectorSnapshot();
+        const pasted = cloneVectorItems(vectorClipboard, Number(payload.offset) || 24);
+        vWs().paths.push(...pasted);
+        vWs().selectedIndex = vWs().paths.length - 1;
+      } else if (cmd === "duplicate" && indices.length) {
+        vectorSnapshot();
+        const dupes = cloneVectorItems(indices.map((i) => vWs().paths[i]), 20);
+        vWs().paths.push(...dupes);
+        vWs().selectedIndex = vWs().paths.length - 1;
+      }
+      syncVector();
+    },
+    onGlobalSelection(mode, color) {
+      const paths = vWs().paths;
+      const matching = paths.map((p, idx) => ({ p, idx })).filter(({ p, idx }) => {
+        if (mode === "object") return idx === vWs().selectedIndex;
+        if (mode === "locked") return p.locked === true;
+        if (p.locked === true) return false;
+        if (mode === "color" && color) {
+          return [p.fill, p.stroke].some((v) => typeof v === "string" && v.toLowerCase() === String(color).toLowerCase());
+        }
+        if (mode === "text") return p.type === "text";
+        if (mode === "shapes") return p.type !== "text";
+        return mode === "all" || mode === "unlocked";
+      }).map(({ idx }) => idx);
+      vectorState.globalSelectedIndices = matching;
+      if (matching.length) vWs().selectedIndex = matching[matching.length - 1];
+      return matching.length > 0;
+    },
+    onGlobalToolStyleChange(property, value, ctx = {}) {
+      const idx = vWs().selectedIndex;
+      const p = vWs().paths[idx];
+      if (!p) return false;
+      if (property === "strokeWidth") p.strokeWidth = value;
+      else if (property === "strokeStyle") p.dash = value === "dash" ? [6, 4] : value === "dot" ? [1.5, 4.5] : [];
+      else if (property === "lineJoin") p.lineJoin = value;
+      else if (property === "fontSize" && p.type === "text") p.fontSize = value;
+      else if (property === "color") {
+        if (ctx.target === "stroke") p.stroke = value;
+        else p.fill = value;
+      }
+      return true;
+    },
+    render(ctx) {
+      renderVectorScene(ctx);
+    },
+    onMouseDown(x, y, meta) {
+      vectorState.dragStart = { x, y };
+      vectorState.dragLast = { x, y };
+      getActiveVectorFamily()?.onPointerDown?.(x, y, createVectorContext(), meta);
+    },
+    onMouseMove(x, y, meta) {
+      if (!vectorState.dragStart) return;
+      const dx = x - vectorState.dragLast.x;
+      const dy = y - vectorState.dragLast.y;
+      vectorState.dragLast = { x, y };
+      getActiveVectorFamily()?.onPointerMove?.(x, y, createVectorContext(), { dx, dy }, meta);
+    },
+    onMouseUp() {
+      if (!vectorState.dragStart) return;
+      getActiveVectorFamily()?.onPointerUp?.(vectorState.dragLast?.x || 0, vectorState.dragLast?.y || 0, createVectorContext());
+      vectorState.dragStart = null;
+      syncVector();
+    },
+  };
+
+  function createAreaHostApi(areaId) {
+    return {
+      render(ctx) {
+        const cfg = getAreaConfig(areaId);
+        getActiveGenericFamily(cfg)?.renderOverlay?.(ctx, createGenericAreaContext(cfg));
+      },
+      onMouseDown(x, y, meta) {
+        const cfg = getAreaConfig(areaId);
+        cfg.toolState.dragStart = { x, y };
+        cfg.toolState.dragLast = { x, y };
+        getActiveGenericFamily(cfg)?.onPointerDown?.(x, y, createGenericAreaContext(cfg), meta);
+      },
+      onMouseMove(x, y, meta) {
+        const cfg = getAreaConfig(areaId);
+        if (!cfg.toolState.dragStart) return;
+        const dx = x - cfg.toolState.dragLast.x;
+        const dy = y - cfg.toolState.dragLast.y;
+        cfg.toolState.dragLast = { x, y };
+        getActiveGenericFamily(cfg)?.onPointerMove?.(x, y, createGenericAreaContext(cfg), { dx, dy }, meta);
+      },
+      onMouseUp() {
+        const cfg = getAreaConfig(areaId);
+        if (!cfg.toolState.dragStart) return;
+        getActiveGenericFamily(cfg)?.onPointerUp?.(
+          cfg.toolState.dragLast?.x || 0,
+          cfg.toolState.dragLast?.y || 0,
+          createGenericAreaContext(cfg)
+        );
+        cfg.toolState.dragStart = null;
+        RoblesCore.invalidateNode(cfg.layerId);
+        RoblesCore.emit("render:request");
+      },
+    };
+  }
+
+  RoblesCore.registerModule("vector", vectorHostApi);
+  RoblesCore.registerModule("pixel", createAreaHostApi("pixel"));
+  RoblesCore.registerModule("video", createAreaHostApi("video"));
+  RoblesCore.registerModule("3d", createAreaHostApi("3d"));
+  window.RoblesStudio = RoblesCore;
+  window.RoblesCore = RoblesCore;
+
+  const refreshBarsIfActive = () => {
+    renderAreaBars(state.activeArea);
+  };
+
+  RoblesCore.on("area:changed", (area) => {
+    resetAllPopovers();
+    renderAreaBars(area);
+  });
+
+  RoblesCore.on("stage:changed", ({ area, stage }) => {
+    if (area === "vector" && vectorWorkspaces[stage]) {
+      resetAllPopovers();
+      vectorState.submode = stage;
+    } else if (area === "pixel" && pixelWorkspaces[stage]) {
+      resetAllPopovers();
+      pixelState.submode = stage;
+    } else if (area === "video" && videoWorkspaces[stage]) {
+      resetAllPopovers();
+      videoState.submode = stage;
+    } else if (area === "3d" && threeDWorkspaces[stage]) {
+      resetAllPopovers();
+      threeDState.submode = stage;
+    }
+    if (area === state.activeArea) renderAreaBars(area);
+  });
+
+  RoblesCore.on("module:registered", refreshBarsIfActive);
+  RoblesCore.on("ui:update", refreshBarsIfActive);
+
+  window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+    const key = e.key.toLowerCase();
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (state.activeArea === "vector") {
+        const byShortcut = getVectorFamilies().find((f) => f.shortcut?.toLowerCase() === key);
+        if (byShortcut) {
+          e.preventDefault();
+          selectVectorFamily(byShortcut.id);
+          return;
+        }
+      } else {
+        const cfg = getAreaConfig(state.activeArea);
+        const byShortcut = getGenericFamilies(cfg).find((f) => f.shortcut?.toLowerCase() === key);
+        if (byShortcut) {
+          e.preventDefault();
+          selectGenericFamily(state.activeArea, byShortcut.id);
+          return;
+        }
+      }
+    }
+    if (state.activeArea === "vector") {
+      getActiveVectorFamily()?.onKeyDown?.(e, createVectorContext());
+    } else {
+      const cfg = getAreaConfig(state.activeArea);
+      getActiveGenericFamily(cfg)?.onKeyDown?.(e, createGenericAreaContext(cfg));
+    }
+  });
+
   RoblesCore.recordHistory("vector", "Aberto · Novo projeto", {
     layerId: "l-vec-path",
     params: { strokeWidth: 3, scale: 100 },
   });
 
-  window.RoblesCore = RoblesCore;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshBarsIfActive, { once: true });
+  } else {
+    refreshBarsIfActive();
+  }
+  window.addEventListener("load", refreshBarsIfActive, { once: true });
 })();

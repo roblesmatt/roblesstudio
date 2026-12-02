@@ -1,0 +1,316 @@
+/* ROBLI · Módulo Vetor — HUD, Ferramentas Secundárias, Controles & Popover Lateral */
+
+.hud-top-right {
+  position: fixed;
+  top: var(--hud-margin, 14px);
+  right: var(--hud-margin, 14px);
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  z-index: 32;
+}
+
+.hud-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  top: 68px;
+  left: var(--hud-margin, 14px);
+  max-height: min(460px, calc(100vh - 150px));
+  overflow-y: auto;
+  overflow-x: visible;
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.hud-left::-webkit-scrollbar {
+  display: none;
+}
+
+.hud-left [data-vec-family] {
+  position: relative;
+  flex-shrink: 0;
+  scroll-snap-align: center;
+}
+
+.hud-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+}
+
+.hud-right [data-vec-variant] {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.hud-right [data-vec-variant].is-active {
+  background: var(--ink-primary);
+  color: var(--surface-base);
+}
+
+/* Controles contextuais embutidos na barra secundária */
+.hud-right [data-stage-control],
+.hud-right .stage-control-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 2px 2px;
+  border-top: 1px solid var(--session-divider, var(--border-line));
+}
+
+.hud-right input[type="range"] {
+  width: 100%;
+  accent-color: var(--ink-primary);
+  cursor: pointer;
+}
+
+/* Tooltips das ferramentas vetoriais */
+.tool-btn .tool-tip {
+  pointer-events: none;
+}
+
+/* Cápsula lateral unificada (alinhada ao padrão do controls.css) */
+.robles-side-popover {
+  position: fixed;
+  right: calc(var(--hud-margin, 14px) + var(--btn-size, 40px) + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 98;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 64px;
+  padding: 12px 7px 9px;
+  border-radius: var(--radius-panel);
+  background: var(--panel-background);
+  border: 1px solid var(--panel-outline);
+  color: var(--ink-primary);
+  font-family: inherit;
+  user-select: none;
+  touch-action: none;
+  box-sizing: border-box;
+}
+
+.robles-side-popover.is-wide {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: auto;
+  max-width: min(260px, calc(100vw - 110px));
+  padding: 10px 8px;
+  gap: 6px;
+}
+
+.robles-side-popover .rsp-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--session-divider, var(--border-line));
+  margin: 2px 0;
+}
+
+.robles-side-popover.is-wide .rsp-divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 2px;
+}
+
+/* Chip numérico editável na base (100 px ⇕) */
+.robles-side-popover .rsp-val {
+  order: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 5px;
+  border-radius: var(--radius-chip);
+  border: 1px solid var(--border-line);
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.robles-side-popover input.rsp-val {
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+
+.robles-side-popover input.rsp-val::-webkit-inner-spin-button {
+  opacity: 1;
+}
+
+.robles-side-popover .rsp-unit {
+  order: 3;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  opacity: 0.75;
+  text-transform: lowercase;
+  line-height: 1.2;
+}
+
+/* Trilha segmentada vertical (mesmo padrão do controls.css) */
+.robles-side-popover .rsp-track {
+  order: 1;
+  position: relative;
+  width: 24px;
+  height: 176px;
+  cursor: ns-resize;
+  touch-action: none;
+  --pct: 30%;
+  background: linear-gradient(
+    to top,
+    var(--ink-primary) 0%,
+    var(--ink-primary) var(--pct),
+    var(--surface-container) var(--pct),
+    var(--surface-container) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to top,
+    #000 0px,
+    #000 3px,
+    transparent 3px,
+    transparent 7px
+  );
+  mask-image: repeating-linear-gradient(
+    to top,
+    #000 0px,
+    #000 3px,
+    transparent 3px,
+    transparent 7px
+  );
+}
+
+/* Trilha segmentada horizontal (mesmo padrão de segmentos do controls.css) */
+.robles-side-popover .rsp-track-h {
+  position: relative;
+  width: 100%;
+  height: 22px;
+  cursor: ew-resize;
+  touch-action: none;
+  --pct: 30%;
+  background: linear-gradient(
+    to right,
+    var(--ink-primary) 0%,
+    var(--ink-primary) var(--pct),
+    var(--surface-container) var(--pct),
+    var(--surface-container) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to right,
+    #000 0px,
+    #000 7px,
+    transparent 7px,
+    transparent 13px
+  );
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0px,
+    #000 7px,
+    transparent 7px,
+    transparent 13px
+  );
+}
+
+.robles-side-popover .rsp-opt,
+.robles-side-popover .rsp-chip {
+  width: 100%;
+  border: 1px solid transparent;
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  border-radius: var(--radius-chip);
+  padding: 5px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.robles-side-popover.is-wide .rsp-opt,
+.robles-side-popover.is-wide .rsp-chip {
+  width: auto;
+}
+
+.robles-side-popover .rsp-opt:hover,
+.robles-side-popover .rsp-chip:hover {
+  border-color: var(--border-line);
+  background: var(--surface-base);
+}
+
+.robles-side-popover .rsp-opt.is-active,
+.robles-side-popover .rsp-chip.is-active {
+  background: var(--ink-primary);
+  color: var(--surface-base);
+  border-color: var(--ink-primary);
+}
+
+.robles-side-popover .rsp-close {
+  order: 4;
+  border: 1px solid transparent;
+  background: var(--surface-container);
+  color: var(--ink-primary);
+  border-radius: var(--radius-chip);
+  width: 100%;
+  height: 22px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.robles-side-popover.is-wide .rsp-close {
+  order: 0;
+  width: 24px;
+}
+
+.robles-side-popover .rsp-close:hover {
+  background: var(--ink-primary);
+  color: var(--surface-base);
+}
+
+@media (max-width: 768px) {
+  .hud-top-right {
+    top: 10px;
+    right: 10px;
+    gap: 2px;
+    padding: 3px;
+  }
+
+  .hud-left {
+    top: 56px;
+    left: 10px;
+    max-height: calc(100vh - 130px);
+  }
+
+  .robles-side-popover {
+    right: calc(var(--hud-margin, 10px) + var(--btn-size, 36px) + 10px);
+  }
+
+  .robles-side-popover .rsp-track {
+    height: 132px;
+  }
+}

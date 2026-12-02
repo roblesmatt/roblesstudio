@@ -122,7 +122,7 @@
     subPxPaint: retroSvg(`<path d="M18.2 3.2 14 7.4l-1.5-1.5L8.2 10.2l5.6 5.6 4.3-4.3-1.5-1.5 4.2-4.2a1.8 1.8 0 0 0-2.6-2.6Z"/><path class="rs-soft" d="M9.5 11.5c-2 2-3.5 2.5-6 3l5.5 6.3c1.8-.8 4.8-3.8 5.5-5.5"/>`),
 
     subVidClip: retroSvg(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><line x1="7.5" y1="4.5" x2="7.5" y2="19.5"/><line x1="16.5" y1="4.5" x2="16.5" y2="19.5"/><line x1="3" y1="9.5" x2="7.5" y2="9.5"/><line x1="3" y1="14.5" x2="7.5" y2="14.5"/><line x1="16.5" y1="9.5" x2="21" y2="9.5"/><line x1="16.5" y1="14.5" x2="21" y2="14.5"/>`),
-    subVidMotion: retroSvg(`<polygon class="rs-soft" points="12 3.5 20.5 12 12 20.5 3.5 12"/><circle cx="12" cy="12" r="2.8"/>`),
+    subVidAnimation: retroSvg(`<polygon class="rs-soft" points="12 3.5 20.5 12 12 20.5 3.5 12"/><circle cx="12" cy="12" r="2.8"/>`),
 
     // =========================================================================
     // AÇÕES GLOBAIS, UI, GAVETAS E RODAPÉ
@@ -261,12 +261,12 @@
     vidZoomIn: retroSvg(`<circle cx="11" cy="11" r="7"/><line x1="20.5" y1="20.5" x2="16" y2="16"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>`),
     vidZoomOut: retroSvg(`<circle cx="11" cy="11" r="7"/><line x1="20.5" y1="20.5" x2="16" y2="16"/><line x1="8" y1="11" x2="14" y2="11"/>`),
 
-    // Motion Inline
-    motCodeEditor: retroSvg(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><polyline points="15 15 18 12 15 9"/><polyline points="9 9 6 12 9 15"/>`),
-    motSvgSeal: retroSvg(`<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>`),
-    motSvgWave: retroSvg(`<path d="M3.5 13.5c4-7 13 7 17 0"/>`),
-    motSvgBadge: retroSvg(`<rect x="4.5" y="5.5" width="15" height="13" rx="2"/>`),
-    motCssPulse: retroSvg(`<circle cx="12" cy="12" r="8" stroke-dasharray="2.5 2"/><circle cx="12" cy="12" r="4"/>`),
+    // Animation Inline
+    animCodeEditor: retroSvg(`<rect x="3" y="4.5" width="18" height="15" rx="2"/><polyline points="15 15 18 12 15 9"/><polyline points="9 9 6 12 9 15"/>`),
+    animSvgSeal: retroSvg(`<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>`),
+    animSvgWave: retroSvg(`<path d="M3.5 13.5c4-7 13 7 17 0"/>`),
+    animSvgBadge: retroSvg(`<rect x="4.5" y="5.5" width="15" height="13" rx="2"/>`),
+    animCssPulse: retroSvg(`<circle cx="12" cy="12" r="8" stroke-dasharray="2.5 2"/><circle cx="12" cy="12" r="4"/>`),
     motCssFloat: retroSvg(`<line x1="12" y1="4" x2="12" y2="20"/><polyline points="8.5 7.5 12 4 15.5 7.5"/><polyline points="8.5 16.5 12 20 15.5 16.5"/>`),
     motJsSpring: retroSvg(`<path d="M4.5 17.5c1.8-10.5 3.6 10.5 5.4 0s3.6 10.5 5.4 0 3.2 10.5 4.2 0"/>`),
     motJsOrbit: retroSvg(`<ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="17.5" cy="9.5" r="2"/>`),

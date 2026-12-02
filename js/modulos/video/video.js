@@ -1,7 +1,6 @@
 (() => {
   const CORE = () => window.RoblesCore || window.RoblesStudio || null;
 
-  // 1. Sub-Personas no canto superior direito exclusivas do módulo Vídeo (inicia direto em "clipe")
   const VIDEO_SUBMODES = [
     {
       id: "clipe",
@@ -9,21 +8,20 @@
       icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></svg>`,
     },
     {
-      id: "motion",
-      label: "Motion · Animação CSS, SVG & JS Inline",
+      id: "animation",
+      label: "Animation · Animação CSS, SVG & JS Inline",
       icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 3 21 12 12 21 3 12"/><circle cx="12" cy="12" r="3"/></svg>`,
     },
     {
-      id: "3d",
-      label: "3D · Cena Espacial (GLB, OBJ, STL)",
-      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+      id: "audio",
+      label: "Audio · Processamento de Áudio (WAV, MP3, OGG)",
+      icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
     },
   ];
 
-  // 2. Catálogo de Ferramentas por Sub-Modo (Clipe, Motion, 3D)
   const TOOL_FAMILIES_BY_SUBMODE = window.RoblesVideoToolFamilies;
 
-  const DEFAULT_MOTION_INLINE = {
+  const DEFAULT_ANIMATION_INLINE = {
     svg: `<svg viewBox="0 0 240 240" width="220" height="220" xmlns="http://www.w3.org/2000/svg">
   <circle cx="120" cy="120" r="92" fill="#84987E" fill-opacity="0.25" stroke="#3d2d2d" stroke-width="2.5"/>
   <rect x="66" y="66" width="108" height="108" rx="16" fill="#CEC8B8" stroke="#3d2d2d" stroke-width="2"/>
@@ -34,7 +32,7 @@
   0%, 100% { transform: translateY(0px) scale(1); }
   50% { transform: translateY(-10px) scale(1.04); }
 }
-.motion-target {
+.animation-target {
   animation: roblesFloat 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }`,
     js: `// JS Animation Hook (t = tempo em segundos)
@@ -47,48 +45,12 @@ function animate(t, state) {
 }`,
   };
 
-  function createBoxMesh(w = 1.4, h = 1.7, d = 0.48) {
-    const hw = w / 2, hh = h / 2, hd = d / 2;
-    const verts = [
-      [-hw, -hh, -hd], [hw, -hh, -hd], [hw, hh, -hd], [-hw, hh, -hd],
-      [-hw, -hh, hd],  [hw, -hh, hd],  [hw, hh, hd],  [-hw, hh, hd],
-    ];
-    const faces = [
-      [0, 1, 2, 3],
-      [4, 5, 6, 7],
-      [0, 1, 5, 4],
-      [2, 3, 7, 6],
-      [0, 3, 7, 4],
-      [1, 2, 6, 5],
-    ];
-    return { verts, faces };
-  }
-
-  function parseObjText(text) {
-    const verts = [];
-    const faces = [];
-    text.split(/\r?\n/).forEach((line) => {
-      const parts = line.trim().split(/\s+/);
-      if (parts[0] === "v" && parts.length >= 4) {
-        verts.push([parseFloat(parts[1]) || 0, -(parseFloat(parts[2]) || 0), parseFloat(parts[3]) || 0]);
-      } else if (parts[0] === "f" && parts.length >= 4) {
-        const idx = parts.slice(1).map((tok) => parseInt(tok.split("/")[0], 10) - 1).filter((n) => n >= 0);
-        if (idx.length >= 3) faces.push(idx);
-      }
-    });
-    if (!verts.length) return createBoxMesh();
-    let maxAbs = 0.001;
-    verts.forEach((v) => v.forEach((c) => { if (Math.abs(c) > maxAbs) maxAbs = Math.abs(c); }));
-    const normVerts = verts.map((v) => v.map((c) => (c / maxAbs) * 1.35));
-    return { verts: normVerts, faces: faces.slice(0, 1800) };
-  }
-
   const state = {
     submode: "clipe",
     activeFamilyBySubmode: {
       clipe: "selectGroup",
-      motion: "motionInlineGroup",
-      "3d": "d3ImportGroup",
+      animation: "animationInlineGroup",
+      audio: "audioImportGroup",
     },
     activeVariantByFamily: {
       selectGroup: "selectTool",
@@ -101,15 +63,15 @@ function animate(t, state) {
       colorLutGroup: "lutNatural",
       aspectGroup: "aspect16x9",
       zoomTimelineGroup: "tlZoomIn",
-      motionInlineGroup: "toggleInlineEditor",
-      motionSvgGroup: "svgAddSeal",
-      motionCssGroup: "cssPulse",
-      motionJsGroup: "jsSpring",
-      motionEasingGroup: "easeCubic",
-      d3ImportGroup: "import3DFile",
-      d3OrbitGroup: "orbitToggle",
-      d3MaterialGroup: "matSage",
-      d3LightGroup: "lightStudio",
+      animationInlineGroup: "toggleInlineEditor",
+      animationSvgGroup: "svgAddSeal",
+      animationCssGroup: "cssPulse",
+      animationJsGroup: "jsSpring",
+      animationEasingGroup: "easeCubic",
+      audioImportGroup: "importAudioFile",
+      audioEditGroup: "audioSelect",
+      audioDynamicsGroup: "audioFadeIn",
+      audioEqGroup: "eqFlat",
     },
     isPlaying: false,
     playhead: 2.0,
@@ -171,13 +133,13 @@ function animate(t, state) {
         },
       ],
     },
-    motion: {
+    animation: {
       inlineOpen: false,
       amplitude: 24,
       activeCodeTab: "svg",
-      svgCode: DEFAULT_MOTION_INLINE.svg,
-      cssCode: DEFAULT_MOTION_INLINE.css,
-      jsCode: DEFAULT_MOTION_INLINE.js,
+      svgCode: DEFAULT_ANIMATION_INLINE.svg,
+      cssCode: DEFAULT_ANIMATION_INLINE.css,
+      jsCode: DEFAULT_ANIMATION_INLINE.js,
       svgImage: null,
       presetCss: "pulse",
       presetJs: "spring",
@@ -185,28 +147,30 @@ function animate(t, state) {
       shapeMode: "seal",
       customFn: null,
     },
-    d3: {
-      modelName: "Sabonete Botânico 120g (70×84×23mm)",
-      mesh: createBoxMesh(1.4, 1.7, 0.48),
-      rotX: -0.38,
-      rotY: 0.55,
-      autoTurntable: true,
-      wireframe: false,
-      materialColor: "#84987E",
-      lightMode: "studio",
-      isDragging: false,
-      lastX: 0,
-      lastY: 0,
+    audio: {
+      fileName: "Trilha_Botanica_01.wav",
+      tracks: 1,
+      muted: false,
+      volume: 100,
+      pan: 0,
+      fadeIn: false,
+      fadeOut: false,
+      normalized: false,
+      eqPreset: "flat",
+      cuts: [],
+      peaks: Array.from({ length: 96 }, (_, i) =>
+        +(0.22 + 0.65 * Math.abs(Math.sin(i * 0.27) * Math.cos(i * 0.09))).toFixed(3)
+      ),
     },
   };
 
-  function compileMotionInline() {
+  function compileAnimationInline() {
     try {
-      const blob = new Blob([state.motion.svgCode], { type: "image/svg+xml;charset=utf-8" });
+      const blob = new Blob([state.animation.svgCode], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const img = new Image();
       img.onload = () => {
-        state.motion.svgImage = img;
+        state.animation.svgImage = img;
         syncWithCore();
       };
       img.src = url;
@@ -216,14 +180,14 @@ function animate(t, state) {
       const fn = new Function(
         "t",
         "state",
-        `${state.motion.jsCode}; return typeof animate === "function" ? animate(t, state) : null;`
+        `${state.animation.jsCode}; return typeof animate === "function" ? animate(t, state) : null;`
       );
-      state.motion.customFn = fn;
+      state.animation.customFn = fn;
     } catch (_) {
-      state.motion.customFn = null;
+      state.animation.customFn = null;
     }
   }
-  compileMotionInline();
+  compileAnimationInline();
 
   function getFamilies() {
     return TOOL_FAMILIES_BY_SUBMODE[state.submode] || TOOL_FAMILIES_BY_SUBMODE.clipe;
@@ -275,10 +239,6 @@ function animate(t, state) {
       state.playhead += dt;
       if (state.playhead >= state.duration) state.playhead = 0;
 
-      if (state.submode === "3d" && state.d3.autoTurntable) {
-        state.d3.rotY += dt * 1.15;
-      }
-
       updateTimelinePlayheadUI();
       syncWithCore();
       state.rafId = requestAnimationFrame(tick);
@@ -303,7 +263,7 @@ function animate(t, state) {
       CORE()?.setToolSelection?.("video", submodeId, "primary", activeFamily.id);
       if (activeVariant) CORE()?.setToolSelection?.("video", submodeId, "secondary", activeVariant.id);
     }
-    if (submodeId !== "motion") state.motion.inlineOpen = false;
+    if (submodeId !== "animation") state.animation.inlineOpen = false;
     const meta = VIDEO_SUBMODES.find((m) => m.id === submodeId);
     CORE()?.recordHistory?.("video", meta ? meta.label : submodeId);
     renderAllVideoBars();
@@ -435,8 +395,8 @@ function animate(t, state) {
     }
 
     if (variantId === "toggleInlineEditor") {
-      state.motion.inlineOpen = !state.motion.inlineOpen;
-    } else if (variantId === "importMotionFile") {
+      state.animation.inlineOpen = !state.animation.inlineOpen;
+    } else if (variantId === "importAnimationFile") {
       const inp = document.createElement("input");
       inp.type = "file";
       inp.accept = ".svg,.css,.js,image/svg+xml,text/css,text/javascript";
@@ -444,90 +404,114 @@ function animate(t, state) {
         const file = inp.files?.[0];
         if (!file) return;
         const txt = await file.text();
-        if (file.name.endsWith(".svg")) state.motion.svgCode = txt;
-        else if (file.name.endsWith(".css")) state.motion.cssCode = txt;
-        else if (file.name.endsWith(".js")) state.motion.jsCode = txt;
-        compileMotionInline();
-        state.motion.inlineOpen = true;
-        renderMotionInlinePanel();
+        if (file.name.endsWith(".svg")) state.animation.svgCode = txt;
+        else if (file.name.endsWith(".css")) state.animation.cssCode = txt;
+        else if (file.name.endsWith(".js")) state.animation.jsCode = txt;
+        compileAnimationInline();
+        state.animation.inlineOpen = true;
+        renderAnimationInlinePanel();
       };
       inp.click();
-    } else if (variantId === "exportMotionBundle") {
-      const htmlOut = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${state.motion.cssCode}</style></head><body style="display:grid;place-items:center;min-height:100vh;background:#CEC8B8;"><div class="motion-target">${state.motion.svgCode}</div><script>${state.motion.jsCode}</script></body></html>`;
+    } else if (variantId === "exportAnimationBundle") {
+      const htmlOut = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${state.animation.cssCode}</style></head><body style="display:grid;place-items:center;min-height:100vh;background:#CEC8B8;"><div class="animation-target">${state.animation.svgCode}</div><script>${state.animation.jsCode}</script></body></html>`;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([htmlOut], { type: "text/html" }));
-      a.download = "robles-motion-inline.html";
+      a.download = "robles-animation-inline.html";
       a.click();
     } else if (variantId === "svgAddSeal" || variantId === "svgAddWave" || variantId === "svgAddBadge") {
-      state.motion.shapeMode = variantId.replace("svgAdd", "").toLowerCase();
+      state.animation.shapeMode = variantId.replace("svgAdd", "").toLowerCase();
       if (!state.isPlaying) togglePlay();
     } else if (variantId === "cssPulse" || variantId === "cssRotate" || variantId === "cssFloat") {
-      state.motion.presetCss = variantId.replace("css", "").toLowerCase();
+      state.animation.presetCss = variantId.replace("css", "").toLowerCase();
       if (!state.isPlaying) togglePlay();
     } else if (variantId === "jsSpring" || variantId === "jsOrbit" || variantId === "jsStrokeDraw") {
-      state.motion.presetJs = variantId.replace("js", "").toLowerCase();
+      state.animation.presetJs = variantId.replace("js", "").toLowerCase();
       if (!state.isPlaying) togglePlay();
     } else if (variantId === "easeCubic" || variantId === "easeLinear") {
-      state.motion.easing = variantId.replace("ease", "").toLowerCase();
+      state.animation.easing = variantId.replace("ease", "").toLowerCase();
     }
 
-    if (variantId === "import3DFile") {
+    if (variantId === "importAudioFile") {
       const inp = document.createElement("input");
       inp.type = "file";
-      inp.accept = ".glb,.gltf,.obj,.stl";
+      inp.accept = ".wav,.mp3,.ogg,.m4a,audio/*";
       inp.onchange = async () => {
         const file = inp.files?.[0];
         if (!file) return;
-        state.d3.modelName = file.name;
-        if (file.name.toLowerCase().endsWith(".obj")) {
-          const txt = await file.text();
-          state.d3.mesh = parseObjText(txt);
-        } else {
-          state.d3.mesh = createBoxMesh(1.5, 1.5, 0.7);
-        }
+        state.audio.fileName = file.name;
+        state.audio.cuts = [];
+        try {
+          const arrBuf = await file.arrayBuffer();
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            const actx = new AudioCtx();
+            const decoded = await actx.decodeAudioData(arrBuf);
+            const ch0 = decoded.getChannelData(0);
+            const buckets = 96;
+            const block = Math.max(1, Math.floor(ch0.length / buckets));
+            state.audio.peaks = Array.from({ length: buckets }, (_, b) => {
+              let peak = 0;
+              for (let j = 0; j < block; j++) {
+                const v = Math.abs(ch0[b * block + j] || 0);
+                if (v > peak) peak = v;
+              }
+              return +Math.min(1, Math.max(0.06, peak)).toFixed(3);
+            });
+            actx.close?.();
+          }
+        } catch (_) {}
+        renderTimelineDock();
         syncWithCore();
       };
       inp.click();
-    } else if (variantId === "presetSoapBar") {
-      state.d3.modelName = "Sabonete Botânico 120g (70×84×23mm)";
-      state.d3.mesh = createBoxMesh(1.4, 1.7, 0.48);
-    } else if (variantId === "presetBottle") {
-      state.d3.modelName = "Frasco Apothecary 100ml";
-      state.d3.mesh = createBoxMesh(0.85, 1.85, 0.85);
-    } else if (variantId === "presetBox") {
-      state.d3.modelName = "Embalagem Cartão (73×87×23mm)";
-      state.d3.mesh = createBoxMesh(1.46, 1.78, 0.52);
-    } else if (variantId === "orbitToggle") {
-      state.d3.autoTurntable = !state.d3.autoTurntable;
-      if (state.d3.autoTurntable && !state.isPlaying) togglePlay();
-    } else if (variantId === "camIso") {
-      state.d3.rotX = -0.38;
-      state.d3.rotY = 0.55;
-    } else if (variantId === "camFront") {
-      state.d3.rotX = 0;
-      state.d3.rotY = 0;
-    } else if (variantId === "matSage") {
-      state.d3.materialColor = "#84987E";
-    } else if (variantId === "matKraft") {
-      state.d3.materialColor = "#CEC8B8";
-    } else if (variantId === "matAmber") {
-      state.d3.materialColor = "#6B4226";
-    } else if (variantId === "matWireframe") {
-      state.d3.wireframe = !state.d3.wireframe;
-    } else if (variantId === "lightStudio") {
-      state.d3.lightMode = "studio";
-    } else if (variantId === "lightDramatic") {
-      state.d3.lightMode = "dramatic";
+    } else if (variantId === "addAudioTrack") {
+      state.audio.tracks += 1;
+    } else if (variantId === "exportAudioMix") {
+      const payload = JSON.stringify(
+        {
+          fileName: state.audio.fileName,
+          tracks: state.audio.tracks,
+          volume: state.audio.volume,
+          pan: state.audio.pan,
+          fadeIn: state.audio.fadeIn,
+          fadeOut: state.audio.fadeOut,
+          eqPreset: state.audio.eqPreset,
+          cuts: state.audio.cuts,
+        },
+        null,
+        2
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+      a.download = "robles-audio-mix.json";
+      a.click();
+    } else if (variantId === "audioSplit") {
+      const tCut = +state.playhead.toFixed(2);
+      if (!state.audio.cuts.includes(tCut)) {
+        state.audio.cuts.push(tCut);
+        state.audio.cuts.sort((a, b) => a - b);
+      }
+    } else if (variantId === "audioMuteToggle") {
+      state.audio.muted = !state.audio.muted;
+    } else if (variantId === "audioFadeIn") {
+      state.audio.fadeIn = !state.audio.fadeIn;
+    } else if (variantId === "audioFadeOut") {
+      state.audio.fadeOut = !state.audio.fadeOut;
+    } else if (variantId === "audioNormalize") {
+      state.audio.normalized = !state.audio.normalized;
+      if (state.audio.normalized) state.audio.volume = 100;
+    } else if (variantId === "eqFlat") {
+      state.audio.eqPreset = "flat";
+    } else if (variantId === "eqVoice") {
+      state.audio.eqPreset = "voice";
+    } else if (variantId === "eqWarmAmbient") {
+      state.audio.eqPreset = "warm";
     }
 
     renderAllVideoBars();
     syncWithCore();
   }
 
-  // =========================================================================
-  // BARRA SUPERIOR DIREITA EXCLUSIVA DO VÍDEO (Clipe > Motion > 3D)
-  // Usa ID próprio (#video-hud-top-right) para NUNCA apagar o .hud-top-right do vetor.js
-  // =========================================================================
   function renderTopRightSubmodes() {
     const vectorTopRight = document.querySelector(".hud-top-right:not(#video-hud-top-right)");
     let videoTopRight = document.getElementById("video-hud-top-right");
@@ -552,19 +536,7 @@ function animate(t, state) {
       document.querySelector(".viewport, .studio-shell, body")?.appendChild(videoTopRight);
     }
 
-    const mobile = CORE()?.isMobile?.() || window.innerWidth <= 768;
-    videoTopRight.style.cssText = `
-      position: fixed;
-      display: inline-flex;
-      flex-direction: row;
-      align-items: center;
-      top: ${mobile ? "10px" : "14px"};
-      right: ${mobile ? "10px" : "14px"};
-      gap: ${mobile ? "2px" : "4px"};
-      padding: ${mobile ? "3px" : "4px"};
-      z-index: 33;
-    `;
-
+    videoTopRight.style.display = "inline-flex";
     videoTopRight.innerHTML = VIDEO_SUBMODES.map(
       (mode) => `
         <button
@@ -588,31 +560,9 @@ function animate(t, state) {
     const leftBar = document.querySelector(".hud-left");
     if (!leftBar) return;
 
-    const mobile = CORE()?.isMobile?.() || window.innerWidth <= 768;
-    leftBar.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 4px;
-      top: ${mobile ? "56px" : "68px"};
-      left: ${mobile ? "10px" : "14px"};
-      max-height: ${mobile ? "calc(100vh - 265px)" : "min(370px, calc(100vh - 280px))"};
-      overflow-y: auto;
-      overflow-x: hidden;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
-      scrollbar-width: none;
-    `;
-
-    if (!document.getElementById("hud-left-carousel-style")) {
-      const styleEl = document.createElement("style");
-      styleEl.id = "hud-left-carousel-style";
-      styleEl.textContent = `.hud-left::-webkit-scrollbar { display: none; }`;
-      document.head.appendChild(styleEl);
-    }
+    const isVideoActive = CORE()?.state?.activeArea === "video";
+    leftBar.classList.toggle("is-video-carousel", isVideoActive);
+    if (!isVideoActive) return;
 
     const families = getFamilies();
     leftBar.innerHTML = families
@@ -622,13 +572,12 @@ function animate(t, state) {
         return `
           <button
             type="button"
-            class="tool-btn ${isSelected ? "is-active" : ""}"
+            class="tool-btn vid-family-btn ${isSelected ? "is-active" : ""}"
             data-vid-family="${fam.id}"
             title="${fam.label} · ${activeVar.label}"
-            style="position:relative; flex-shrink:0; scroll-snap-align:center;"
           >
             ${activeVar.icon}
-            ${fam.variants.length > 1 ? `<span style="position:absolute;right:3px;bottom:3px;width:0;height:0;border-left:4px solid transparent;border-bottom:4px solid currentColor;opacity:0.65;"></span>` : ""}
+            ${fam.variants.length > 1 ? `<span class="vid-variant-corner"></span>` : ""}
           </button>
         `;
       })
@@ -719,77 +668,73 @@ function animate(t, state) {
     );
   }
 
-  function renderMotionInlinePanel() {
-    let panel = document.getElementById("motion-inline-editor");
-    const visible = CORE()?.state?.activeArea === "video" && state.submode === "motion" && state.motion.inlineOpen;
+  function renderAnimationInlinePanel() {
+    let panel = document.getElementById("animation-inline-editor");
+    const visible = CORE()?.state?.activeArea === "video" && state.submode === "animation" && state.animation.inlineOpen;
 
     if (!visible) {
-      if (panel) panel.style.display = "none";
+      if (panel) panel.classList.remove("is-open");
       return;
     }
 
     if (!panel) {
       panel = document.createElement("div");
-      panel.id = "motion-inline-editor";
+      panel.id = "animation-inline-editor";
+      panel.className = "vid-inline-panel";
       document.querySelector(".viewport, .studio-shell, body")?.appendChild(panel);
     }
 
-    panel.style.cssText = `
-      position: fixed;
-      top: 66px;
-      right: 64px;
-      width: min(360px, calc(100vw - 128px));
-      background: rgba(34, 26, 26, 0.95);
-      color: #CEC8B8;
-      border: 1.5px solid rgba(206, 200, 184, 0.35);
-      border-radius: 12px;
-      padding: 10px;
-      z-index: 35;
-      font-family: monospace;
-      font-size: 11px;
-    `;
-
-    const tab = state.motion.activeCodeTab;
-    const currentCode = tab === "svg" ? state.motion.svgCode : tab === "css" ? state.motion.cssCode : state.motion.jsCode;
+    panel.classList.add("is-open");
+    const tab = state.animation.activeCodeTab;
+    const currentCode = tab === "svg" ? state.animation.svgCode : tab === "css" ? state.animation.cssCode : state.animation.jsCode;
 
     panel.innerHTML = `
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div style="display:flex;gap:4px;">
-          <button type="button" data-code-tab="svg" style="padding:3px 8px;border-radius:6px;border:1px solid #CEC8B8;background:${tab === "svg" ? "#CEC8B8" : "transparent"};color:${tab === "svg" ? "#3d2d2d" : "#CEC8B8"};font-weight:700;cursor:pointer;">SVG</button>
-          <button type="button" data-code-tab="css" style="padding:3px 8px;border-radius:6px;border:1px solid #CEC8B8;background:${tab === "css" ? "#CEC8B8" : "transparent"};color:${tab === "css" ? "#3d2d2d" : "#CEC8B8"};font-weight:700;cursor:pointer;">CSS</button>
-          <button type="button" data-code-tab="js" style="padding:3px 8px;border-radius:6px;border:1px solid #CEC8B8;background:${tab === "js" ? "#CEC8B8" : "transparent"};color:${tab === "js" ? "#3d2d2d" : "#CEC8B8"};font-weight:700;cursor:pointer;">JS</button>
+      <div class="vid-inline-header">
+        <div class="vid-inline-tabs">
+          <button type="button" class="vid-inline-tab ${tab === "svg" ? "is-active" : ""}" data-code-tab="svg">SVG</button>
+          <button type="button" class="vid-inline-tab ${tab === "css" ? "is-active" : ""}" data-code-tab="css">CSS</button>
+          <button type="button" class="vid-inline-tab ${tab === "js" ? "is-active" : ""}" data-code-tab="js">JS</button>
         </div>
-        <button type="button" id="motion-close-inline" style="background:transparent;border:none;color:#CEC8B8;font-size:14px;cursor:pointer;">✕</button>
+        <button type="button" id="animation-close-inline" class="vid-inline-close">✕</button>
       </div>
-      <textarea id="motion-code-area" spellcheck="false" style="width:100%;height:145px;background:#1a1313;color:#f5f0e6;border:1px solid rgba(206,200,184,0.25);border-radius:8px;padding:8px;font-family:monospace;font-size:11px;resize:vertical;box-sizing:border-box;">${currentCode}</textarea>
-      <div style="display:flex;justify-content:flex-end;margin-top:6px;">
-        <button type="button" id="motion-apply-inline" style="padding:4px 12px;border-radius:6px;border:none;background:#84987E;color:#1a1313;font-weight:700;cursor:pointer;">Aplicar Inline</button>
+      <textarea id="animation-code-area" class="vid-inline-textarea" spellcheck="false">${currentCode}</textarea>
+      <div class="vid-inline-footer">
+        <button type="button" id="animation-apply-inline" class="vid-inline-apply">Aplicar Inline</button>
       </div>
     `;
 
     panel.querySelectorAll("[data-code-tab]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        state.motion.activeCodeTab = btn.dataset.codeTab;
-        renderMotionInlinePanel();
+        state.animation.activeCodeTab = btn.dataset.codeTab;
+        renderAnimationInlinePanel();
       });
     });
 
-    panel.querySelector("#motion-close-inline")?.addEventListener("click", (e) => {
+    panel.querySelector("#animation-close-inline")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      state.motion.inlineOpen = false;
-      renderMotionInlinePanel();
+      state.animation.inlineOpen = false;
+      renderAnimationInlinePanel();
     });
 
-    panel.querySelector("#motion-apply-inline")?.addEventListener("click", (e) => {
+    panel.querySelector("#animation-apply-inline")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      const val = panel.querySelector("#motion-code-area")?.value || "";
-      if (tab === "svg") state.motion.svgCode = val;
-      else if (tab === "css") state.motion.cssCode = val;
-      else state.motion.jsCode = val;
-      compileMotionInline();
+      const val = panel.querySelector("#animation-code-area")?.value || "";
+      if (tab === "svg") state.animation.svgCode = val;
+      else if (tab === "css") state.animation.cssCode = val;
+      else state.animation.jsCode = val;
+      compileAnimationInline();
       syncWithCore();
     });
+  }
+
+  function applyTimelineMetrics(dock) {
+    const timelineWidth = Math.max(680, Math.round(state.duration * state.pxPerSec));
+    const playheadX = Math.round(state.playhead * state.pxPerSec);
+    dock.style.setProperty("--tl-px-per-sec", `${state.pxPerSec}px`);
+    dock.style.setProperty("--tl-width", `${timelineWidth}px`);
+    dock.style.setProperty("--tl-playhead-x", `${playheadX}px`);
+    return { timelineWidth, playheadX };
   }
 
   function renderTimelineDock() {
@@ -804,38 +749,19 @@ function animate(t, state) {
     if (!dock) {
       dock = document.createElement("section");
       dock.id = "filmcraft-timeline";
+      dock.className = "vid-timeline";
       document.querySelector(".viewport, .studio-shell, body")?.appendChild(dock);
     }
 
-    const mobile = CORE()?.isMobile?.() || window.innerWidth <= 768;
-    const timelineWidth = Math.max(680, Math.round(state.duration * state.pxPerSec));
-    const playheadX = Math.round(state.playhead * state.pxPerSec);
-
-    dock.style.cssText = `
-      position: fixed;
-      left: ${mobile ? "10px" : "64px"};
-      right: ${mobile ? "10px" : "64px"};
-      bottom: ${mobile ? "54px" : "58px"};
-      height: ${mobile ? "144px" : "156px"};
-      background: rgba(206, 200, 184, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(61, 45, 45, 0.35);
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 28;
-      color: #3d2d2d;
-      font-family: system-ui, -apple-system, sans-serif;
-      user-select: none;
-    `;
+    dock.style.display = "flex";
+    const { timelineWidth } = applyTimelineMetrics(dock);
 
     const ticksHtml = Array.from({ length: Math.floor(state.duration) + 1 }, (_, sec) => {
       const left = sec * state.pxPerSec;
+      const isMajor = sec % 5 === 0;
       return `
-        <div style="position:absolute;left:${left}px;top:0;bottom:0;border-left:1px solid rgba(61,45,45,${sec % 5 === 0 ? "0.4" : "0.16"});pointer-events:none;">
-          ${sec % 2 === 0 ? `<span style="position:absolute;left:3px;top:2px;font-size:9px;font-family:monospace;opacity:0.75;">${sec}s</span>` : ""}
+        <div class="vid-tl-tick ${isMajor ? "vid-tl-tick--major" : ""}" style="left:${left}px;">
+          ${sec % 2 === 0 ? `<span class="vid-tl-tick-label">${sec}s</span>` : ""}
         </div>
       `;
     }).join("");
@@ -843,9 +769,9 @@ function animate(t, state) {
     let tracksBodyHtml = "";
     if (state.submode === "clipe") {
       const tracks = [
-        { id: "V2", name: "V2 · Texto", h: 28 },
-        { id: "V1", name: "V1 · Vídeo", h: 34 },
-        { id: "A1", name: "A1 · Áudio", h: 26 },
+        { id: "V2", name: "V2 · Texto", modClass: "vid-tl-track--v2", clipClass: "vid-tl-clip--v2" },
+        { id: "V1", name: "V1 · Vídeo", modClass: "vid-tl-track--v1", clipClass: "vid-tl-clip--v1" },
+        { id: "A1", name: "A1 · Áudio", modClass: "vid-tl-track--a1", clipClass: "vid-tl-clip--a1" },
       ];
       tracksBodyHtml = tracks
         .map((tr) => {
@@ -855,36 +781,34 @@ function animate(t, state) {
               const left = Math.round(clip.start * state.pxPerSec);
               const width = Math.max(24, Math.round(clip.duration * state.pxPerSec));
               const isSel = clip.id === state.clipe.selectedClipId;
-              const bg = tr.id === "V2" ? "rgba(255,252,245,0.88)" : tr.id === "A1" ? "rgba(132,152,126,0.42)" : "rgba(61,45,45,0.86)";
-              const fg = tr.id === "V1" ? "#f5f0e6" : "#3d2d2d";
               return `
-                <div data-tl-clip="${clip.id}" style="position:absolute;left:${left}px;top:3px;width:${width}px;height:${tr.h - 6}px;background:${bg};color:${fg};border:${isSel ? "2px solid #f59e0b" : "1px solid rgba(61,45,45,0.45)"};border-radius:6px;padding:0 7px;display:flex;align-items:center;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;cursor:grab;box-sizing:border-box;">
+                <div data-tl-clip="${clip.id}" class="vid-tl-clip ${tr.clipClass} ${isSel ? "is-selected" : ""}" style="left:${left}px;width:${width}px;">
                   ${clip.label}
                 </div>
               `;
             })
             .join("");
           return `
-            <div style="display:flex;height:${tr.h}px;border-bottom:1px solid rgba(61,45,45,0.16);">
-              <div style="width:78px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;font-size:10px;font-weight:700;background:rgba(61,45,45,0.08);border-right:1px solid rgba(61,45,45,0.2);">${tr.name}</div>
-              <div style="position:relative;width:${timelineWidth}px;height:100%;">${clipsHtml}</div>
+            <div class="vid-tl-track ${tr.modClass}">
+              <div class="vid-tl-track-label">${tr.name}</div>
+              <div class="vid-tl-track-lane">${clipsHtml}</div>
             </div>
           `;
         })
         .join("");
-    } else if (state.submode === "motion") {
+    } else if (state.submode === "animation") {
       const mTracks = [
-        { name: "SVG · Layer", label: `SVG (${state.motion.shapeMode.toUpperCase()})`, dur: 24, bg: "rgba(132,152,126,0.45)", fg: "#3d2d2d" },
-        { name: "CSS · @key", label: `@keyframes (${state.motion.presetCss})`, dur: 24, bg: "rgba(61,45,45,0.86)", fg: "#f5f0e6" },
-        { name: "JS · Engine", label: `animate(t) · ${state.motion.presetJs}`, dur: 24, bg: "rgba(255,252,245,0.88)", fg: "#3d2d2d" },
+        { name: "SVG · Layer", label: `SVG (${state.animation.shapeMode.toUpperCase()})`, dur: 24, clipClass: "vid-tl-clip--sage" },
+        { name: "CSS · @key", label: `@keyframes (${state.animation.presetCss})`, dur: 24, clipClass: "vid-tl-clip--dark" },
+        { name: "JS · Engine", label: `animate(t) · ${state.animation.presetJs}`, dur: 24, clipClass: "vid-tl-clip--light" },
       ];
       tracksBodyHtml = mTracks
         .map(
           (tr) => `
-          <div style="display:flex;height:29px;border-bottom:1px solid rgba(61,45,45,0.16);">
-            <div style="width:78px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;font-size:10px;font-weight:700;background:rgba(61,45,45,0.08);border-right:1px solid rgba(61,45,45,0.2);">${tr.name}</div>
-            <div style="position:relative;width:${timelineWidth}px;height:100%;">
-              <div style="position:absolute;left:0;top:3px;width:${tr.dur * state.pxPerSec}px;height:23px;background:${tr.bg};color:${tr.fg};border:1px solid rgba(61,45,45,0.45);border-radius:6px;padding:0 8px;display:flex;align-items:center;font-size:10px;font-weight:600;">
+          <div class="vid-tl-track">
+            <div class="vid-tl-track-label">${tr.name}</div>
+            <div class="vid-tl-track-lane">
+              <div class="vid-tl-clip ${tr.clipClass}" style="left:0;width:${tr.dur * state.pxPerSec}px;">
                 ${tr.label} · Inline Ativo
               </div>
             </div>
@@ -893,18 +817,30 @@ function animate(t, state) {
         )
         .join("");
     } else {
-      const dTracks = [
-        { name: "3D · Mesh", label: state.d3.modelName, bg: "rgba(61,45,45,0.86)", fg: "#f5f0e6" },
-        { name: "3D · Cam", label: `Órbita 360° (${state.d3.autoTurntable ? "Auto" : "Manual"})`, bg: "rgba(132,152,126,0.45)", fg: "#3d2d2d" },
-        { name: "3D · Light", label: `PBR ${state.d3.materialColor} · Luz ${state.d3.lightMode}`, bg: "rgba(255,252,245,0.88)", fg: "#3d2d2d" },
+      const aTracks = [
+        {
+          name: "A1 · Master",
+          label: `${state.audio.fileName} (${state.audio.muted ? "MUTE" : `${state.audio.volume}%`})`,
+          clipClass: "vid-tl-clip--dark",
+        },
+        {
+          name: "A2 · Camadas",
+          label: `${state.audio.tracks} faixa(s) · Pan ${state.audio.pan}`,
+          clipClass: "vid-tl-clip--sage",
+        },
+        {
+          name: "FX · EQ/Fade",
+          label: `EQ ${state.audio.eqPreset.toUpperCase()} · FadeIn ${state.audio.fadeIn ? "ON" : "OFF"} · FadeOut ${state.audio.fadeOut ? "ON" : "OFF"}`,
+          clipClass: "vid-tl-clip--light",
+        },
       ];
-      tracksBodyHtml = dTracks
+      tracksBodyHtml = aTracks
         .map(
           (tr) => `
-          <div style="display:flex;height:29px;border-bottom:1px solid rgba(61,45,45,0.16);">
-            <div style="width:78px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;font-size:10px;font-weight:700;background:rgba(61,45,45,0.08);border-right:1px solid rgba(61,45,45,0.2);">${tr.name}</div>
-            <div style="position:relative;width:${timelineWidth}px;height:100%;">
-              <div style="position:absolute;left:0;top:3px;width:${24 * state.pxPerSec}px;height:23px;background:${tr.bg};color:${tr.fg};border:1px solid rgba(61,45,45,0.45);border-radius:6px;padding:0 8px;display:flex;align-items:center;font-size:10px;font-weight:600;">
+          <div class="vid-tl-track">
+            <div class="vid-tl-track-label">${tr.name}</div>
+            <div class="vid-tl-track-lane">
+              <div class="vid-tl-clip ${tr.clipClass}" style="left:0;width:${24 * state.pxPerSec}px;">
                 ${tr.label}
               </div>
             </div>
@@ -914,36 +850,37 @@ function animate(t, state) {
         .join("");
     }
 
-    const modeBadge = state.submode === "clipe" ? `CLIPE · ${state.clipe.aspectRatio}` : state.submode === "motion" ? "MOTION · SVG/CSS/JS" : "3D · GLB/OBJ/STL";
+    const modeBadge =
+      state.submode === "clipe"
+        ? `CLIPE · ${state.clipe.aspectRatio}`
+        : state.submode === "animation"
+        ? "ANIMATION · SVG/CSS/JS"
+        : "AUDIO · WAV/MP3/OGG";
 
     dock.innerHTML = `
-      <div style="height:32px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(61,45,45,0.22);background:rgba(61,45,45,0.06);">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" id="tl-btn-start" title="Início (00:00)" style="border:1px solid rgba(61,45,45,0.3);background:transparent;color:#3d2d2d;border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">⏮</button>
-          <button type="button" id="tl-btn-play" title="Reproduzir / Pausar" style="border:1px solid #3d2d2d;background:#3d2d2d;color:#CEC8B8;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:700;cursor:pointer;">${state.isPlaying ? "❚❚ PAUSE" : "▶ PLAY"}</button>
+      <div class="vid-tl-header">
+        <div class="vid-tl-transport">
+          <button type="button" id="tl-btn-start" class="vid-tl-btn" title="Início (00:00)">⏮</button>
+          <button type="button" id="tl-btn-play" class="vid-tl-btn vid-tl-btn--play" title="Reproduzir / Pausar">${state.isPlaying ? "❚❚ PAUSE" : "▶ PLAY"}</button>
           ${
             state.submode === "clipe"
-              ? `<button type="button" id="tl-btn-split" style="border:1px solid rgba(61,45,45,0.3);background:transparent;color:#3d2d2d;border-radius:6px;padding:2px 7px;font-size:11px;cursor:pointer;">✂ Cortar</button>`
-              : state.submode === "motion"
-              ? `<button type="button" id="tl-btn-code" style="border:1px solid rgba(61,45,45,0.3);background:transparent;color:#3d2d2d;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">&lt;/&gt; Inline</button>`
-              : `<button type="button" id="tl-btn-3d" style="border:1px solid rgba(61,45,45,0.3);background:transparent;color:#3d2d2d;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">+ GLB/OBJ</button>`
+              ? `<button type="button" id="tl-btn-split" class="vid-tl-btn">✂ Cortar</button>`
+              : state.submode === "animation"
+              ? `<button type="button" id="tl-btn-code" class="vid-tl-btn">&lt;/&gt; Inline</button>`
+              : `<button type="button" id="tl-btn-audio" class="vid-tl-btn">+ WAV/MP3/OGG</button>`
           }
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:10px;font-weight:700;opacity:0.8;">${modeBadge}</span>
-          <span id="tl-timecode" style="font-family:monospace;font-size:12px;font-weight:700;background:rgba(61,45,45,0.12);padding:2px 8px;border-radius:5px;">${formatTimecode(state.playhead)}</span>
+        <div class="vid-tl-meta">
+          <span class="vid-tl-badge">${modeBadge}</span>
+          <span id="tl-timecode" class="vid-tl-timecode">${formatTimecode(state.playhead)}</span>
         </div>
       </div>
 
-      <div id="tl-scroll-area" style="position:relative;flex:1;overflow-x:auto;overflow-y:hidden;">
-        <div style="position:relative;width:${timelineWidth + 78}px;height:100%;">
-          <div id="tl-ruler" style="position:relative;margin-left:78px;width:${timelineWidth}px;height:18px;border-bottom:1px solid rgba(61,45,45,0.22);background:rgba(255,255,255,0.25);cursor:ew-resize;">
-            ${ticksHtml}
-          </div>
+      <div id="tl-scroll-area" class="vid-tl-scroll">
+        <div class="vid-tl-canvas">
+          <div id="tl-ruler" class="vid-tl-ruler">${ticksHtml}</div>
           ${tracksBodyHtml}
-          <div id="tl-playhead" style="position:absolute;left:${78 + playheadX}px;top:0;bottom:0;width:1.5px;background:#ef4444;pointer-events:none;z-index:10;">
-            <div style="position:absolute;left:-5px;top:0;width:11px;height:11px;background:#ef4444;clip-path:polygon(0 0, 100% 0, 50% 100%);"></div>
-          </div>
+          <div id="tl-playhead" class="vid-tl-playhead"></div>
         </div>
       </div>
     `;
@@ -967,13 +904,13 @@ function animate(t, state) {
 
     dock.querySelector("#tl-btn-code")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      state.motion.inlineOpen = !state.motion.inlineOpen;
-      renderMotionInlinePanel();
+      state.animation.inlineOpen = !state.animation.inlineOpen;
+      renderAnimationInlinePanel();
     });
 
-    dock.querySelector("#tl-btn-3d")?.addEventListener("click", (e) => {
+    dock.querySelector("#tl-btn-audio")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      selectVariant("import3DFile");
+      selectVariant("importAudioFile");
     });
 
     const ruler = dock.querySelector("#tl-ruler");
@@ -1024,9 +961,11 @@ function animate(t, state) {
   }
 
   function updateTimelinePlayheadUI() {
-    const ph = document.getElementById("tl-playhead");
+    const dock = document.getElementById("filmcraft-timeline");
     const tc = document.getElementById("tl-timecode");
-    if (ph) ph.style.left = `${78 + Math.round(state.playhead * state.pxPerSec)}px`;
+    if (dock) {
+      dock.style.setProperty("--tl-playhead-x", `${Math.round(state.playhead * state.pxPerSec)}px`);
+    }
     if (tc) tc.textContent = formatTimecode(state.playhead);
   }
 
@@ -1034,23 +973,25 @@ function animate(t, state) {
     renderTopRightSubmodes();
     renderLeftPrimaryBar();
     renderSecondaryRightBar();
-    renderMotionInlinePanel();
+    renderAnimationInlinePanel();
     renderTimelineDock();
   }
 
   function hideVideoOnlyUI() {
     state.isPlaying = false;
-    state.motion.inlineOpen = false;
+    state.animation.inlineOpen = false;
+    const leftBar = document.querySelector(".hud-left");
     const videoTopRight = document.getElementById("video-hud-top-right");
     const vectorTopRight = document.querySelector(".hud-top-right:not(#video-hud-top-right)");
     const dock = document.getElementById("filmcraft-timeline");
-    const inline = document.getElementById("motion-inline-editor");
+    const inline = document.getElementById("animation-inline-editor");
+    if (leftBar) leftBar.classList.remove("is-video-carousel");
     if (videoTopRight) videoTopRight.style.display = "none";
     if (vectorTopRight && CORE()?.state?.activeArea === "vector") {
       vectorTopRight.style.display = "inline-flex";
     }
     if (dock) dock.style.display = "none";
-    if (inline) inline.style.display = "none";
+    if (inline) inline.classList.remove("is-open");
   }
 
   function renderClipeStage(ctx) {
@@ -1134,7 +1075,7 @@ function animate(t, state) {
     ctx.restore();
   }
 
-  function renderMotionStage(ctx) {
+  function renderAnimationStage(ctx) {
     const t = state.playhead;
     const stageW = 360, stageH = 230;
 
@@ -1144,20 +1085,20 @@ function animate(t, state) {
     ctx.strokeRect(-stageW / 2, -stageH / 2 - 48, stageW, stageH);
 
     let dy = 0, rot = 0, sc = 1;
-    const amplitude = Number(state.motion.amplitude) || 24;
-    if (state.motion.presetCss === "pulse") sc = 1 + Math.sin(t * 3) * (amplitude / 500);
-    else if (state.motion.presetCss === "rotate") rot = t * 0.9;
-    else if (state.motion.presetCss === "float") dy = Math.sin(t * 2.8) * amplitude * 0.6;
+    const amplitude = Number(state.animation.amplitude) || 24;
+    if (state.animation.presetCss === "pulse") sc = 1 + Math.sin(t * 3) * (amplitude / 500);
+    else if (state.animation.presetCss === "rotate") rot = t * 0.9;
+    else if (state.animation.presetCss === "float") dy = Math.sin(t * 2.8) * amplitude * 0.6;
 
-    if (state.motion.presetJs === "spring") dy += Math.cos(t * 4.2) * amplitude / 3;
-    else if (state.motion.presetJs === "orbit") {
+    if (state.animation.presetJs === "spring") dy += Math.cos(t * 4.2) * amplitude / 3;
+    else if (state.animation.presetJs === "orbit") {
       dy += Math.sin(t * 2.2) * 16;
       rot += Math.cos(t * 2.2) * 0.25;
     }
 
-    if (typeof state.motion.customFn === "function") {
+    if (typeof state.animation.customFn === "function") {
       try {
-        const res = state.motion.customFn(t, state.motion);
+        const res = state.animation.customFn(t, state.animation);
         if (res && typeof res === "object") {
           if (typeof res.y === "number") dy = res.y;
           if (typeof res.rotation === "number") rot = res.rotation;
@@ -1171,8 +1112,8 @@ function animate(t, state) {
     ctx.rotate(rot);
     ctx.scale(sc, sc);
 
-    if (state.motion.svgImage) {
-      ctx.drawImage(state.motion.svgImage, -85, -85, 170, 170);
+    if (state.animation.svgImage) {
+      ctx.drawImage(state.animation.svgImage, -85, -85, 170, 170);
     } else {
       ctx.fillStyle = "rgba(132, 152, 126, 0.35)";
       ctx.strokeStyle = "#3d2d2d";
@@ -1186,102 +1127,106 @@ function animate(t, state) {
 
     ctx.fillStyle = "#3d2d2d";
     ctx.font = "600 10px monospace";
-    ctx.fillText(`MOTION STAGE · SVG + CSS (${state.motion.presetCss}) + JS (${state.motion.presetJs})`, -stageW / 2, -stageH / 2 - 54);
+    ctx.fillText(`ANIMATION STAGE · SVG + CSS (${state.animation.presetCss}) + JS (${state.animation.presetJs})`, -stageW / 2, -stageH / 2 - 54);
     ctx.restore();
   }
 
-  function render3DStage(ctx) {
+  function renderAudioStage(ctx) {
     const stageW = 360, stageH = 230;
-    const { verts, faces } = state.d3.mesh;
-    const cx = Math.cos(state.d3.rotX), sx = Math.sin(state.d3.rotX);
-    const cy = Math.cos(state.d3.rotY), sy = Math.sin(state.d3.rotY);
+    const topY = -stageH / 2 - 48;
+    const { fileName, tracks, muted, volume, pan, fadeIn, fadeOut, eqPreset, cuts, peaks } = state.audio;
+    const gain = muted ? 0 : volume / 100;
+    const progress = Math.max(0, Math.min(1, state.playhead / Math.max(1, state.duration)));
 
     ctx.save();
-    ctx.strokeStyle = "rgba(61, 45, 45, 0.45)";
+    ctx.fillStyle = "rgba(28, 23, 23, 0.92)";
+    ctx.fillRect(-stageW / 2, topY, stageW, stageH);
+
+    ctx.strokeStyle = "rgba(206, 200, 184, 0.35)";
     ctx.lineWidth = 1.4;
-    ctx.strokeRect(-stageW / 2, -stageH / 2 - 48, stageW, stageH);
+    ctx.strokeRect(-stageW / 2, topY, stageW, stageH);
 
-    ctx.strokeStyle = "rgba(61, 45, 45, 0.14)";
+    const midY = topY + stageH / 2 + 8;
+    ctx.strokeStyle = "rgba(206, 200, 184, 0.14)";
     ctx.lineWidth = 1;
-    for (let g = -120; g <= 120; g += 30) {
+    [-54, 0, 54].forEach((offset) => {
       ctx.beginPath();
-      ctx.moveTo(g - 30, 32);
-      ctx.lineTo(g + 30, -10);
-      ctx.stroke();
-    }
-
-    const projected = verts.map(([x, y, z]) => {
-      const x1 = x * cy - z * sy;
-      const z1 = x * sy + z * cy;
-      const y2 = y * cx - z1 * sx;
-      const z2 = y * sx + z1 * cx;
-      const fov = 320 / (4.2 + z2);
-      return { px: x1 * fov, py: y2 * fov - 52, z: z2 };
-    });
-
-    const sortedFaces = faces
-      .map((f) => ({
-        f,
-        avgZ: f.reduce((acc, idx) => acc + (projected[idx]?.z || 0), 0) / f.length,
-      }))
-      .sort((a, b) => b.avgZ - a.avgZ);
-
-    sortedFaces.forEach(({ f }, i) => {
-      if (f.length < 3) return;
-      ctx.beginPath();
-      f.forEach((vIdx, k) => {
-        const pt = projected[vIdx];
-        if (!pt) return;
-        if (k === 0) ctx.moveTo(pt.px, pt.py);
-        else ctx.lineTo(pt.px, pt.py);
-      });
-      ctx.closePath();
-
-      if (!state.d3.wireframe) {
-        const shade = state.d3.lightMode === "dramatic" ? (i % 2 === 0 ? 0.92 : 0.45) : 0.65 + (i % 3) * 0.12;
-        ctx.fillStyle = state.d3.materialColor;
-        ctx.globalAlpha = shade;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-      ctx.strokeStyle = "#3d2d2d";
-      ctx.lineWidth = state.d3.wireframe ? 1.2 : 1.5;
+      ctx.moveTo(-stageW / 2 + 16, midY + offset);
+      ctx.lineTo(stageW / 2 - 16, midY + offset);
       ctx.stroke();
     });
+
+    const waveW = stageW - 36;
+    const barStep = waveW / peaks.length;
+    const barW = Math.max(2, barStep - 1.5);
+
+    peaks.forEach((p, idx) => {
+      let env = gain;
+      const normX = idx / Math.max(1, peaks.length - 1);
+      if (fadeIn && normX < 0.2) env *= normX / 0.2;
+      if (fadeOut && normX > 0.8) env *= (1 - normX) / 0.2;
+
+      const eqBoost =
+        eqPreset === "voice"
+          ? normX > 0.25 && normX < 0.75 ? 1.15 : 0.85
+          : eqPreset === "warm"
+          ? normX < 0.45 ? 1.18 : 0.82
+          : 1;
+
+      const amp = Math.max(3, Math.min(stageH * 0.38, p * env * eqBoost * (stageH * 0.34)));
+      const x = -stageW / 2 + 18 + idx * barStep;
+      ctx.fillStyle = normX <= progress ? "#84987E" : "rgba(206, 200, 184, 0.52)";
+      ctx.fillRect(x, midY - amp, barW, amp * 2);
+    });
+
+    cuts.forEach((cutSec) => {
+      const cutRatio = Math.max(0, Math.min(1, cutSec / Math.max(1, state.duration)));
+      const cutX = -stageW / 2 + 18 + cutRatio * waveW;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cutX, topY + 28);
+      ctx.lineTo(cutX, topY + stageH - 14);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    const cursorX = -stageW / 2 + 18 + progress * waveW;
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cursorX, topY + 26);
+    ctx.lineTo(cursorX, topY + stageH - 14);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(206, 200, 184, 0.78)";
+    ctx.font = "600 9px monospace";
+    ctx.fillText(
+      `FAIXAS: ${tracks}  |  PAN: ${pan === 0 ? "CENTRO" : pan < 0 ? `L ${Math.abs(pan)}` : `R ${pan}`}  |  EQ: ${eqPreset.toUpperCase()}`,
+      -stageW / 2 + 16,
+      topY + 18
+    );
 
     ctx.fillStyle = "#3d2d2d";
     ctx.font = "600 10px monospace";
-    ctx.fillText(`3D VIEWPORT · ${state.d3.modelName}`, -stageW / 2, -stageH / 2 - 54);
+    ctx.fillText(
+      `AUDIO WORKSPACE · ${fileName} · ${muted ? "MUTE" : `${volume}%`}`,
+      -stageW / 2,
+      topY - 6
+    );
     ctx.restore();
   }
 
   function renderActiveStage(ctx) {
-    if (state.submode === "motion") renderMotionStage(ctx);
-    else if (state.submode === "3d") render3DStage(ctx);
+    if (state.submode === "animation") renderAnimationStage(ctx);
+    else if (state.submode === "audio") renderAudioStage(ctx);
     else renderClipeStage(ctx);
   }
 
-  function handlePointerDown(x, y) {
-    if (state.submode === "3d") {
-      state.d3.isDragging = true;
-      state.d3.lastX = x;
-      state.d3.lastY = y;
-    }
-  }
-
-  function handlePointerMove(x, y) {
-    if (state.submode === "3d" && state.d3.isDragging) {
-      state.d3.rotY += (x - state.d3.lastX) * 0.012;
-      state.d3.rotX += (y - state.d3.lastY) * 0.012;
-      state.d3.lastX = x;
-      state.d3.lastY = y;
-      syncWithCore();
-    }
-  }
-
-  function handlePointerUp() {
-    state.d3.isDragging = false;
-  }
+  function handlePointerDown() {}
+  function handlePointerMove() {}
+  function handlePointerUp() {}
 
   const moduleApi = {
     onGlobalSelection(mode, color) {
@@ -1454,8 +1399,14 @@ function animate(t, state) {
         renderTimelineDock();
       } else if (parameter === "fps") {
         CORE()?.state && (CORE().state.timeline.fps = value);
-      } else if (parameter === "motionAmplitude") {
-        state.motion.amplitude = value;
+      } else if (parameter === "animationAmplitude") {
+        state.animation.amplitude = value;
+      } else if (parameter === "audioVolume") {
+        state.audio.volume = value;
+        renderTimelineDock();
+      } else if (parameter === "audioPan") {
+        state.audio.pan = value;
+        renderTimelineDock();
       }
       syncWithCore();
     },

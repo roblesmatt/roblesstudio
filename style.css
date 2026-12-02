@@ -5,3 +5,11 @@
 @import url("./styles/home.css");
 @import url("./styles/inspector.css");
 @import url("./styles/theme.css");
+
+@import url("./styles/vetor.css");
+@import url("./styles/pixel.css");
+
+
+@import url("./styles/video/video.css");
+@import url("./styles/video/primarias.css");
+@import url("./styles/video/secundarias.css");
