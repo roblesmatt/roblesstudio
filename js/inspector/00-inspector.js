@@ -1,4 +1,4 @@
-// 0-ui-inspector.js — Inspetor Unificado (1g–6g): Camadas, Histórico, Configurações, Importação, Presets e Exportação
+// 0-ui-inspector.js — Inspetor Unificado (4 abas): Camadas, Histórico, Configurações e Importação
 
 (() => {
   const Core = window.RoblesCore;
@@ -39,7 +39,7 @@
       iconKey: "inspector3g",
       label: "Configurações",
       shortLabel: "3g · Config",
-      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     },
     {
       id: "4g-import",
@@ -48,22 +48,6 @@
       label: "Importação",
       shortLabel: "4g · Importar",
       fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
-    },
-    {
-      id: "5g-presets",
-      code: "5g",
-      iconKey: "inspector5g",
-      label: "Presets",
-      shortLabel: "5g · Presets",
-      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
-    },
-    {
-      id: "6g-export",
-      code: "6g",
-      iconKey: "inspector6g",
-      label: "Exportação",
-      shortLabel: "6g · Exportar",
-      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`,
     },
   ];
 
@@ -186,6 +170,7 @@
     trigger.classList.toggle("is-active", isOpen);
     trigger.setAttribute("aria-expanded", String(isOpen));
   }
+
   let isRendering = false;
   let ignoreCoreSyncUntil = 0;
   let activeAreaTab = "vector";
@@ -312,6 +297,8 @@
     const mods = window.RoblesInspectorModules || {};
     if (activeInspectorTab === "1g-layers") return mods.layers || null;
     if (activeInspectorTab === "2g-history") return mods.history || null;
+    if (activeInspectorTab === "3g-settings") return mods.settings || null;
+    if (activeInspectorTab === "4g-import") return mods.importar || mods.import || null;
     return null;
   }
 
@@ -385,34 +372,6 @@
       `;
     }
 
-    if (tabId === "5g-presets") {
-      return `
-        <div class="rset-group-box">
-          <div class="rset-row">
-            <div class="rset-row-text">
-              <div class="rset-row-label">Presets · ${areaMeta.label} (${ctx.subMode})</div>
-              <div class="rset-row-note">Aplica modificadores e configurações paramétricas no motor ativo.</div>
-            </div>
-            <button type="button" class="rset-action-btn" data-insp-bridge="presets">Presets</button>
-          </div>
-        </div>
-      `;
-    }
-
-    if (tabId === "6g-export") {
-      return `
-        <div class="rset-group-box">
-          <div class="rset-row">
-            <div class="rset-row-text">
-              <div class="rset-row-label">Exportar RobliDocument / Cena</div>
-              <div class="rset-row-note">PNG, JPEG, WebP, SVG ou JSON paramétrico (${layerCount} camadas).</div>
-            </div>
-            <button type="button" class="rset-action-btn" data-insp-bridge="export">Exportar</button>
-          </div>
-        </div>
-      `;
-    }
-
     return "";
   }
 
@@ -454,7 +413,7 @@
 
       drawerEl.innerHTML = `
         <div class="history-card">
-          <div class="rset-top-tabs" role="tablist" aria-label="Abas do Inspetor" style="grid-template-columns: repeat(6, 1fr);">
+          <div class="rset-top-tabs" role="tablist" aria-label="Abas do Inspetor" style="grid-template-columns: repeat(4, 1fr);">
             ${INSPECTOR_TABS.map((t) => {
               const isTabActive = activeInspectorTab === t.id;
               return `
@@ -555,8 +514,6 @@
             const target = btn.dataset.inspBridge;
             if (target === "settings") window.RoblesSettings?.open?.();
             else if (target === "import") window.RoblesImportar?.open?.();
-            else if (target === "presets") window.RoblesPresets?.open?.();
-            else if (target === "export") window.RoblesExport?.openModal?.() || window.RoblesExport?.open?.();
           });
         });
       }
@@ -571,8 +528,6 @@
     if (val.includes("hist") || val === "2g") return "2g-history";
     if (val.includes("set") || val.includes("config") || val === "3g") return "3g-settings";
     if (val.includes("imp") || val === "4g") return "4g-import";
-    if (val.includes("pre") || val === "5g") return "5g-presets";
-    if (val.includes("exp") || val === "6g") return "6g-export";
     return "1g-layers";
   }
 
@@ -665,8 +620,6 @@
     openHistory: () => open("2g-history"),
     openSettings: () => open("3g-settings"),
     openImport: () => open("4g-import"),
-    openPresets: () => open("5g-presets"),
-    openExport: () => open("6g-export"),
     close,
     toggle,
     getActiveTab: () => activeInspectorTab,
