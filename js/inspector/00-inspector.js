@@ -39,7 +39,7 @@
       iconKey: "inspector3g",
       label: "Configurações",
       shortLabel: "3g · Config",
-      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      fallbackSvg: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     },
     {
       id: "4g-import",
@@ -175,6 +175,7 @@
   let ignoreCoreSyncUntil = 0;
   let activeAreaTab = "vector";
   let activeInspectorTab = "1g-layers";
+  let lastInspectorTab = "1g-layers";
 
   const AREA_TABS = [
     {
@@ -290,6 +291,9 @@
     drawerEl.className = "rctx-wrap history-popover-wrap";
     drawerEl.style.display = "none";
     drawerEl.style.pointerEvents = "auto";
+    drawerEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
     (document.querySelector(".viewport, .studio-shell, body") || document.body).appendChild(drawerEl);
   }
 
@@ -473,6 +477,7 @@
           const nextTab = btn.dataset.inspTab;
           if (!nextTab) return;
           activeInspectorTab = nextTab;
+          lastInspectorTab = nextTab;
           Core.emit?.("inspector:tab", { tab: nextTab, area: activeAreaTab });
           renderDrawer();
         });
@@ -522,8 +527,9 @@
     }
   }
 
-  function mapToInspectorTab(modeOrTab = "1g-layers") {
+  function mapToInspectorTab(modeOrTab = null) {
     const val = String(modeOrTab || "").toLowerCase();
+    if (!val) return activeInspectorTab || lastInspectorTab || "1g-layers";
     if (INSPECTOR_TABS.some((t) => t.id === val)) return val;
     if (val.includes("hist") || val === "2g") return "2g-history";
     if (val.includes("set") || val.includes("config") || val === "3g") return "3g-settings";
@@ -531,7 +537,7 @@
     return "1g-layers";
   }
 
-  function open(modeOrTab = "1g-layers") {
+  function open(modeOrTab = null) {
     window.RoblesSettings?.close?.();
     window.RoblesExport?.close?.();
     window.RoblesImportar?.close?.();
@@ -542,6 +548,7 @@
     const current = resolveCurrentArea();
     activeAreaTab = AREA_TABS.some((t) => t.id === current) ? current : "vector";
     activeInspectorTab = mapToInspectorTab(modeOrTab);
+    lastInspectorTab = activeInspectorTab;
 
     isOpen = true;
     drawerEl.style.display = "flex";
@@ -555,7 +562,7 @@
     syncInspectorTrigger();
   }
 
-  function toggle(modeOrTab = "1g-layers") {
+  function toggle(modeOrTab = null) {
     const targetTab = mapToInspectorTab(modeOrTab);
     if (isOpen && activeInspectorTab === targetTab) {
       close();
@@ -572,6 +579,7 @@
     "layers:update",
     "history:update",
     "doc:update",
+    "inspector:refresh",
   ].forEach((evtName) => {
     Core.on?.(evtName, () => {
       if (!isOpen || isRendering || Date.now() < ignoreCoreSyncUntil) return;
@@ -590,7 +598,7 @@
       if (trigger) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        toggle(trigger.dataset.inspOpen || "1g-layers");
+        toggle(trigger.dataset.inspOpen || null);
         return;
       }
 
@@ -608,7 +616,7 @@
       } else {
         e.preventDefault();
         e.stopImmediatePropagation();
-        toggle("1g-layers");
+        toggle(null);
       }
     },
     true
@@ -623,6 +631,7 @@
     close,
     toggle,
     getActiveTab: () => activeInspectorTab,
+    getLastTab: () => lastInspectorTab,
     getDefaultStyle,
     setDefaultStyle,
     resetDefaultStyle,

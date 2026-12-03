@@ -35,9 +35,19 @@
       icon: Toolbar.getIcon("snap", undefined, Toolbar.svg(`<path d="M6 15V9a6 6 0 1 1 12 0v6"/><path d="M6 15h4v4H6z"/><path d="M14 15h4v4h-4z"/>`)),
     },
     {
+      id: "delete",
+      panelId: "6e-delete",
+      label: "6e · Excluir (Del / Backspace)",
+      icon: Toolbar.getIcon(
+        "delete",
+        undefined,
+        Toolbar.svg(`<polyline points="3.5 5.5 16.5 5.5"/><path d="M7.5 5.5V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.5"/><path d="M6 5.5l.8 11a1.5 1.5 0 0 0 1.5 1.4h3.4a1.5 1.5 0 0 0 1.5-1.4l.8-11"/>`)
+      ),
+    },
+    {
       id: "redo",
-      panelId: "6e-redo",
-      label: "6e · Refazer (Ctrl+Y)",
+      panelId: "7e-redo",
+      label: "7e · Refazer (Ctrl+Y)",
       icon: Toolbar.getIcon("redo", undefined, Toolbar.svg(`<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>`)),
     },
   ];
@@ -126,6 +136,16 @@
 
   window.addEventListener("keydown", (event) => {
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+
+    if (!(event.ctrlKey || event.metaKey) && (event.key === "Delete" || event.key === "Backspace")) {
+      if (typeof window.RoblesDelete?.deleteSelection === "function") {
+        event.preventDefault();
+        window.RoblesDelete.deleteSelection();
+        Core.emit?.("ui:update");
+      }
+      return;
+    }
+
     if (!(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
     const commands = { z: event.shiftKey ? "redo" : "undo", y: "redo", c: "copy", v: "paste", g: "group" };

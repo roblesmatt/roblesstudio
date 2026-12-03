@@ -84,6 +84,12 @@
     bleed: 0,
   };
 
+  let drawerEl = null;
+  let isOpen = false;
+  let activeCategory = "all";
+  let queryText = "";
+  let formVisible = false;
+
   function readSavedLayouts() {
     try {
       const raw = localStorage.getItem(LAYOUTS_STORAGE_KEY);
@@ -157,6 +163,13 @@
     };
   }
 
+  function refreshActiveView() {
+    if (isOpen) renderDrawer();
+    if (window.RoblesInspector?.getActiveTab?.() === "4g-import") {
+      Core.emit?.("inspector:refresh");
+    }
+  }
+
   function createLayoutEntry(ctxKey, { name, category, meta }) {
     const cleanName = (name || "").trim();
     if (!cleanName) return;
@@ -173,8 +186,7 @@
     });
 
     writeSavedLayouts(map);
-    renderDrawer();
-    Core.emit?.("inspector:refresh");
+    refreshActiveView();
   }
 
   function importLayoutsFromFile(ctxKey, file) {
@@ -208,8 +220,7 @@
         });
 
         writeSavedLayouts(map);
-        renderDrawer();
-        Core.emit?.("inspector:refresh");
+        refreshActiveView();
       } catch (_) {}
     };
     reader.readAsText(file);
@@ -300,7 +311,10 @@
     `;
   }
 
-  function renderImportAndExportBody(ctx = {}, { includeSearchAndTabs = true } = {}) {
+  function renderImportAndExportBody(
+    ctx = {},
+    { includeSearchAndTabs = true, wrapScroll = true } = {}
+  ) {
     const bundle = getContextBundle(ctx.currentArea || ctx.areaId || null);
     const q = queryText.trim().toLowerCase();
 
@@ -319,6 +333,36 @@
         (item.category && item.category.toLowerCase().includes(q));
       return matchCat && matchQuery;
     });
+
+    const listAndExportHtml = `
+      ${
+        visibleItems.length === 0
+          ? `<div class="rset-empty">Nenhum layout encontrado para este contexto.</div>`
+          : `
+            <div class="rset-group">
+              <div class="rset-group-title">Layouts prontos para inserir</div>
+              <div class="rset-group-box">
+                ${visibleItems
+                  .map(
+                    (item, idx) => `
+                  <div class="rset-row">
+                    <div class="rset-row-text">
+                      <div class="rset-row-label">${item.name}</div>
+                      <div class="rset-row-note">${item.meta || ""}</div>
+                    </div>
+                    <button type="button" class="rset-action-btn" data-insert-idx="${idx}">
+                      Inserir
+                    </button>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </div>
+          `
+      }
+      ${renderExportBlock()}
+    `;
 
     return `
       ${
@@ -391,35 +435,7 @@
           : ""
       }
 
-      <div class="rset-scroll">
-        ${
-          visibleItems.length === 0
-            ? `<div class="rset-empty">Nenhum layout encontrado para este contexto.</div>`
-            : `
-              <div class="rset-group">
-                <div class="rset-group-title">Layouts prontos para inserir</div>
-                <div class="rset-group-box">
-                  ${visibleItems
-                    .map(
-                      (item, idx) => `
-                    <div class="rset-row">
-                      <div class="rset-row-text">
-                        <div class="rset-row-label">${item.name}</div>
-                        <div class="rset-row-note">${item.meta || ""}</div>
-                      </div>
-                      <button type="button" class="rset-action-btn" data-insert-idx="${idx}">
-                        Inserir
-                      </button>
-                    </div>
-                  `
-                    )
-                    .join("")}
-                </div>
-              </div>
-            `
-        }
-        ${renderExportBlock()}
-      </div>
+      ${wrapScroll ? `<div class="rset-scroll">${listAndExportHtml}</div>` : listAndExportHtml}
     `;
   }
 
@@ -438,7 +454,7 @@
 
     const refresh = () => {
       if (typeof onAfterMutation === "function") onAfterMutation();
-      else renderDrawer();
+      else refreshActiveView();
     };
 
     container.querySelector(".rset-search")?.addEventListener("input", (e) => {
@@ -492,7 +508,6 @@
       });
     });
 
-    // Eventos de Exportação logo abaixo
     container.querySelectorAll("[data-scale-id]").forEach((row) => {
       const id = row.dataset.scaleId;
       const item = exportState.scales.find((s) => s.id === id);
@@ -571,12 +586,6 @@
     });
   }
 
-  let drawerEl = null;
-  let isOpen = false;
-  let activeCategory = "all";
-  let queryText = "";
-  let formVisible = false;
-
   function ensureDrawer() {
     if (drawerEl) return;
     drawerEl = document.createElement("aside");
@@ -596,7 +605,7 @@
           <span class="rset-title">Layouts &amp; Exportação · ${bundle.title}</span>
           <button type="button" class="rset-close" data-close title="Fechar">✕</button>
         </div>
-        ${renderImportAndExportBody({ currentArea: Core.state?.activeArea || "vector" })}
+        ${renderImportAndExportBody({ currentArea: Core.state?.activeArea || "vector" }, { wrapScroll: true })}
       </div>
     `;
 
@@ -643,7 +652,8 @@
         counter: "4g",
       };
     },
-    render: (ctx) => renderImportAndExportBody(ctx, { includeSearchAndTabs: true }),
+    render: (ctx) =>
+      renderImportAndExportBody(ctx, { includeSearchAndTabs: true, wrapScroll: false }),
     bindEvents: (listEl, refreshFn, ctx) => bindImportAndExportEvents(listEl, ctx, refreshFn),
   };
 
@@ -653,7 +663,7 @@
     toggle,
     registerContext: (contextKey, data) => {
       CONTEXT_LAYOUTS[contextKey] = { ...CONTEXT_LAYOUTS[contextKey], ...data };
-      if (isOpen) renderDrawer();
+      refreshActiveView();
     },
   };
 })();

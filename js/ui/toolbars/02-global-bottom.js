@@ -17,6 +17,16 @@
       icon: Toolbar.getIcon("select", undefined, Toolbar.svg(`<path d="M4 4l7 17 2.5-6.5L20 12z"/>`)),
     },
     {
+      id: "7f-bezier",
+      cmd: "bezier",
+      label: "7f · Bézier",
+      icon: Toolbar.getIcon(
+        "bezier",
+        undefined,
+        Toolbar.svg(`<path d="M4 18C6 6 18 6 20 18"/><line x1="4" y1="18" x2="9" y2="9"/><line x1="20" y1="18" x2="15" y2="9"/><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/>`)
+      ),
+    },
+    {
       id: "2f-stroke",
       cmd: "stroke",
       label: "2f · Traçado",
@@ -48,10 +58,19 @@
       isAdjust: true,
       icon: Toolbar.getIcon("adjust", undefined, Toolbar.svg(`<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>`)),
     },
+
   ];
 
-  function closeBottomActionPopover() {
+  function isStrokePinned() {
+    return (
+      bottomActionPopover?.dataset.action === "2f-stroke" &&
+      Boolean(Core.state?.globalToolSettings?.strokePinned)
+    );
+  }
+
+  function closeBottomActionPopover(force = false) {
     if (!bottomActionPopover) return;
+    if (!force && isStrokePinned()) return;
     bottomActionPopover.dataset.open = "false";
     bottomActionPopover.style.display = "none";
   }
@@ -77,7 +96,13 @@
   function renderBottomActionPopover(actionId) {
     const panel = createBottomActionPopover();
     const module = Toolbar.getPanel(actionId);
-    if (!module) throw new Error(`Painel global não registrado: ${actionId}`);
+    if (!module) {
+      if (actionId === "7f-bezier") {
+        panel.innerHTML = `<div class="global-action-status">Ferramenta Bézier (7f-bezier) em modo direto.</div>`;
+        return panel;
+      }
+      throw new Error(`Painel global não registrado: ${actionId}`);
+    }
     panel.innerHTML = `
       ${module.render(getPanelContext(actionId))}
     `;
@@ -121,7 +146,7 @@
   }
 
   function toggleBottomAdjustPopover(force) {
-    if (bottomActionPopover?.dataset.open === "true") closeBottomActionPopover();
+    if (bottomActionPopover?.dataset.open === "true") closeBottomActionPopover(true);
     const panel = createBottomAdjustPopover();
     const open = typeof force === "boolean" ? force : panel.dataset.open !== "true";
     panel.dataset.open = open ? "true" : "false";
@@ -147,6 +172,10 @@
     panel.dataset.open = open ? "true" : "false";
     panel.style.display = open ? "flex" : "none";
     if (open && actionId === "1f-select") Core.setGlobalSelection("object");
+    if (open && actionId === "7f-bezier") {
+      if (Core.state) Core.state.activeTool = "bezier";
+      Core.dispatchCommand?.("bezier", { type: "activate" });
+    }
     document.querySelectorAll(".hud-bottom-center [data-bottom-action]").forEach((button) => {
       button.classList.toggle(
         "is-active",
@@ -163,7 +192,7 @@
       bottomAdjustPopover?.contains(event.target)
     ) return;
 
-    if (bottomActionPopover?.dataset.open === "true") closeBottomActionPopover();
+    if (bottomActionPopover?.dataset.open === "true") closeBottomActionPopover(false);
     if (bottomAdjustPopover?.dataset.open === "true") closeBottomAdjustPopover();
   }, true);
 
