@@ -11,7 +11,7 @@ const FILES = [
 
    './styles/video/video.css', './styles/video/primarias.css', './styles/video/secundarias.css'
 
-  './js/padrao/01-icons.js', './js/padrao/02-core-bridge.js', './js/padrao/03-robli-document.js',
+  './js/padrao/01-icons.js', './js/padrao/02-core-bridge.js', './js/padrao/03-robli-document.js', './js/padrao/04-compositor-2d.js'
   './js/ui/01-personas.js', './js/ui/02-toolbars.js',
   './js/ui/toolbars/panels/bottom/selection.js',   './js/ui/toolbars/panels/bottom/bezier.js', './js/ui/toolbars/panels/bottom/stroke.js',
   './js/ui/toolbars/panels/bottom/color.js', './js/ui/toolbars/panels/bottom/forms.js',
