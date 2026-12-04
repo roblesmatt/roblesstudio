@@ -928,3 +928,375 @@ hr,
     height: 86px;
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   BOTÃO PADRÃO + VARIANTE COM DESTAQUE DE COR (MÓDULO / ESTÁGIO / ÁREA)
+   ========================================================================== */
+.btn {
+  --btn-accent: var(--accent, #3f3d35);
+  --btn-accent-ink: var(--accent-ink, #c9c3b3);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1.5px solid transparent; /* reserva espaço do retângulo sem tremer */
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink, #3f3d35);
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.btn--icon {
+  width: 32px;
+  padding: 0;
+}
+
+/* Hover neutro padrão */
+.btn:hover:not(.is-active):not([aria-pressed="true"]):not(:disabled) {
+  background-color: rgba(63, 61, 53, 0.08);
+}
+
+/* Estado ativo padrão (quando não usa destaque colorido) */
+.btn.is-active,
+.btn[aria-pressed="true"],
+.btn[data-active="true"] {
+  background-color: var(--ink, #3f3d35);
+  color: var(--surface, #c9c3b3);
+}
+
+/* Variante de destaque em retângulo/borda com cor */
+.btn--accent {
+  border-color: var(--btn-accent);
+  background-color: color-mix(in srgb, var(--btn-accent) 14%, transparent);
+}
+
+.btn--accent:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--btn-accent) 24%, transparent);
+}
+
+/* Se estiver ativo E com destaque de cor */
+.btn--accent.is-active,
+.btn--accent[aria-pressed="true"],
+.btn--accent[data-active="true"] {
+  border-color: var(--btn-accent);
+  background-color: var(--btn-accent);
+  color: var(--btn-accent-ink);
+}
+
+
+
+
+
+/* ==========================================================================
+   SWITCH / TOGGLE DE CONFIGURAÇÕES (Desativado / Ativo)
+   ========================================================================== */
+.toggle {
+  --toggle-w: 52px;
+  --toggle-h: 28px;
+  --toggle-pad: 4px;
+  --toggle-thumb: calc(var(--toggle-h) - (var(--toggle-pad) * 2)); /* 20px */
+
+  --toggle-track-off: #b2ada0; /* trilho desativado sobre o bege #c9c3b3 */
+  --toggle-track-on: #3f3d35;  /* trilho ativo escuro */
+  --toggle-thumb-color: #d6d0c2; /* círculo interno claro em ambos os estados */
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--toggle-w);
+  height: var(--toggle-h);
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--toggle-track-off);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.16s ease;
+}
+
+/* Círculo deslizante (thumb) */
+.toggle::before {
+  content: "";
+  width: var(--toggle-thumb);
+  height: var(--toggle-thumb);
+  border-radius: 50%;
+  background-color: var(--toggle-thumb-color);
+  transform: translateX(var(--toggle-pad));
+  transition: transform 0.16s ease, background-color 0.16s ease;
+}
+
+/* Estado ativo */
+.toggle.is-active,
+.toggle[aria-checked="true"],
+.toggle[data-checked="true"] {
+  background-color: var(--toggle-track-on);
+}
+
+.toggle.is-active::before,
+.toggle[aria-checked="true"]::before,
+.toggle[data-checked="true"]::before {
+  transform: translateX(calc(var(--toggle-w) - var(--toggle-thumb) - var(--toggle-pad)));
+}
+
+.toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+
+
+
+/* ==========================================================================
+   BOTÃO DE AÇÃO / TEXTO AVULSO (Sem ícone, formato cápsula/pílula)
+   ========================================================================== */
+.btn--pill {
+  --btn-pill-bg: #b2ada0;       /* preenchimento suave sobre o fundo #c9c3b3 */
+  --btn-pill-hover: #a59f91;    /* escurece levemente no hover */
+  --btn-pill-ink: #3f3d35;      /* texto escuro */
+
+  height: auto;
+  min-height: 44px;             /* ajuste conforme a densidade do painel */
+  padding: 10px 24px;
+  border: none;
+  border-radius: 999px;         /* formato arredondado das pontas */
+  background-color: var(--btn-pill-bg);
+  color: var(--btn-pill-ink);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.btn--pill:hover:not(:disabled) {
+  background-color: var(--btn-pill-hover);
+}
+
+.btn--pill:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+/* Se esse botão avulso também ficar ativo/selecionado */
+.btn--pill.is-active,
+.btn--pill[aria-pressed="true"],
+.btn--pill[data-active="true"] {
+  background-color: var(--ink, #3f3d35);
+  color: var(--surface, #c9c3b3);
+}
+
+
+
+
+
+
+/* ==========================================================================
+   BOTÃO NUMÉRICO EDITÁVEL (Valor + Unidade + Setas Cima/Baixo)
+   ========================================================================== */
+.num-field {
+  --num-bg: #b2ada0;
+  --num-bg-hover: #a7a193;
+  --num-ink: #3f3d35;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background-color: var(--num-bg);
+  color: var(--num-ink);
+  cursor: ew-resize; /* indica que também dá para arrastar horizontalmente */
+  user-select: none;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.num-field:hover {
+  background-color: var(--num-bg-hover);
+}
+
+/* Quando o usuário clica para digitar o número */
+.num-field:focus-within {
+  border-color: var(--num-ink);
+  background-color: #c2bdb0;
+  cursor: text;
+}
+
+/* Input numérico limpo (sem setas nativas do navegador) */
+.num-field__input {
+  width: 4ch;
+  min-width: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.num-field__input::-webkit-inner-spin-button,
+.num-field__input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Unidade (ex.: px, %, mm, deg) */
+.num-field__unit {
+  font-weight: 700;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Coluna das setinhas cima / baixo */
+.num-field__steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  margin-left: 2px;
+}
+
+.num-field__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 11px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.num-field__step:hover {
+  opacity: 1;
+}
+
+.num-field__step svg {
+  width: 10px;
+  height: 10px;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  fill: none;
+}
+
+
+
+
+
+/* ==========================================================================
+   SLIDER SEGMENTADO DE VALORES (Horizontal e Vertical + Num Field)
+   ========================================================================== */
+.meter-slider {
+  --val: 30%;                          /* o JS atualiza de 0% a 100% */
+  --tick-on: #3f3d35;                  /* tracinhos preenchidos */
+  --tick-off: #b2ada0;                 /* tracinhos vazios */
+  --tick-size: 4px;                    /* espessura de cada traço */
+  --tick-step: 10px;                   /* distância entre um traço e outro */
+
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid rgba(63, 61, 53, 0.55);
+  border-radius: 14px;
+  background: transparent;
+  user-select: none;
+}
+
+/* Trilho dos tracinhos */
+.meter-slider__track {
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* MODO HORIZONTAL (preenche da esquerda para a direita) */
+.meter-slider--horizontal {
+  flex-direction: row;
+  height: 54px;
+  padding: 12px 14px;
+}
+
+.meter-slider--horizontal .meter-slider__track {
+  width: 220px;
+  height: 26px;
+  background-image: linear-gradient(
+    to right,
+    var(--tick-on) 0 var(--val),
+    var(--tick-off) var(--val) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 var(--tick-size),
+    transparent var(--tick-size) var(--tick-step)
+  );
+  mask-image: repeating-linear-gradient(
+    to right,
+    #000 0 var(--tick-size),
+    transparent var(--tick-size) var(--tick-step)
+  );
+}
+
+/* MODO VERTICAL (preenche de baixo para cima + num-field embaixo) */
+.meter-slider--vertical {
+  flex-direction: column;
+  width: 96px;
+  padding: 16px 12px 12px;
+}
+
+.meter-slider--vertical .meter-slider__track {
+  width: 44px;
+  height: 230px;
+  background-image: linear-gradient(
+    to top,
+    var(--tick-on) 0 var(--val),
+    var(--tick-off) var(--val) 100%
+  );
+  -webkit-mask-image: repeating-linear-gradient(
+    to top,
+    #000 0 var(--tick-size),
+    transparent var(--tick-size) var(--tick-step)
+  );
+  mask-image: repeating-linear-gradient(
+    to top,
+    #000 0 var(--tick-size),
+    transparent var(--tick-size) var(--tick-step)
+  );
+}
+
+
+
+
+/* ==========================================================================
+   GRUPO / FAIXA DE BOTÕES (Reutilizável em qualquer painel)
+   ========================================================================== */
+.btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background-color: #b2ada0;
+}

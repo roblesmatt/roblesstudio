@@ -1994,3 +1994,48 @@
     applyDefaultStyleToAll,
   };
 })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ==========================================================================
+   PAINEL DO INSPECTOR (Casca, dimensões e layout interno)
+   ========================================================================== */
+.inspector-panel {
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  height: min(420px, calc(100vh - 96px));
+  max-height: calc(100vh - 90px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(63, 61, 53, 0.55);
+  border-radius: var(--radius-panel, 22px);
+  background: var(--panel-background, transparent);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.inspector-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .inspector-panel {
+    width: min(300px, calc(100vw - 20px));
+    max-height: calc(100vh - 72px);
+  }
+}
