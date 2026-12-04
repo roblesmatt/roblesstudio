@@ -792,8 +792,12 @@
     const fam = getActiveGenericFamily(cfg);
     const variant = getActiveGenericVariant(cfg, fam);
     const selectedLayer = RoblesCore.findLayer(state.selectedLayerId) || RoblesCore.getLayersForArea(cfg.area)[0] || null;
+    const canvas = document.querySelector("canvas");
+    const ctx2d = canvas?.getContext?.("2d") || null;
     return {
       core: RoblesCore,
+      canvas,
+      ctx2d,
       state: cfg.toolState,
       ws,
       workspaces: cfg.workspaces,
@@ -1729,6 +1733,78 @@
     },
   };
 
+  /* ========================================================================
+     REGISTRO AUTÔNOMO DE FERRAMENTAS (SEM PRECISAR MEXER NESTE ARQUIVO)
+     ======================================================================== */
+  const REGISTRY_BY_AREA = {
+    vector: "RoblesVectorTools",
+    pixel: "RoblesPixelTools",
+    video: "RoblesVideoTools",
+    "3d": "Robles3DTools",
+  };
+
+  function registerStandaloneTool(toolDef, explicitArea = null) {
+    if (!toolDef || typeof toolDef !== "object" || !toolDef.id) return false;
+    const targetArea = normalizeAreaId(explicitArea || toolDef.area || "vector", "vector");
+    const regKey = REGISTRY_BY_AREA[targetArea] || "RoblesVectorTools";
+    window[regKey] = Array.isArray(window[regKey]) ? window[regKey] : [];
+
+    const normalizedDef = {
+      ...toolDef,
+      area: targetArea,
+      variants:
+        Array.isArray(toolDef.variants) && toolDef.variants.length
+          ? toolDef.variants
+          : [
+              {
+                id: `${toolDef.id}Main`,
+                label: toolDef.label || toolDef.id,
+                description: toolDef.description || "",
+                icon: toolDef.icon || ICONS.select,
+              },
+            ],
+    };
+
+    const existingIdx = window[regKey].findIndex((item) => item?.id === normalizedDef.id);
+    if (existingIdx >= 0) {
+      window[regKey][existingIdx] = normalizedDef;
+    } else {
+      window[regKey].push(normalizedDef);
+    }
+
+    if (targetArea === "vector") {
+      initializedVectorTools.delete(normalizedDef.id);
+    } else {
+      initializedAreaTools.delete(`${targetArea}:${normalizedDef.id}`);
+    }
+
+    if (state.activeArea === targetArea) {
+      renderAreaBars(targetArea);
+      RoblesCore.emit("render:request");
+    }
+    return true;
+  }
+
+  window.RoblesRegisterTool = registerStandaloneTool;
+  window.addEventListener("robli:register-tool", (event) => {
+    const detail = event?.detail;
+    if (!detail) return;
+    if (Array.isArray(detail)) {
+      detail.forEach((item) => registerStandaloneTool(item));
+    } else {
+      registerStandaloneTool(detail);
+    }
+  });
+
+  function flushPendingTools() {
+    const pending = window.__ROBLI_PENDING_TOOLS__;
+    if (!Array.isArray(pending) || !pending.length) return;
+    while (pending.length) {
+      const next = pending.shift();
+      registerStandaloneTool(next);
+    }
+  }
+
   /* --- Host Vetorial --- */
   function vWs() {
     return vectorWorkspaces[vectorState.submode];
@@ -1830,8 +1906,12 @@
   function createVectorContext() {
     const fam = getActiveVectorFamily();
     const variant = getActiveVectorVariant(fam);
+    const canvas = document.querySelector("canvas");
+    const ctx2d = canvas?.getContext?.("2d") || null;
     return {
       core: RoblesCore,
+      canvas,
+      ctx2d,
       state: vectorState,
       ws: vWs(),
       workspaces: vectorWorkspaces,
@@ -2140,6 +2220,47 @@
     }
   }
 
+  function traceVectorPath(ctx, points, closed = false, radius = 0) {
+    if (!points || points.length < 2) return;
+
+    const hasHandles = points.some((p) => p.handleIn || p.handleOut);
+    if (hasHandles) {
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1];
+        const b = points[i];
+        if (a.handleOut || b.handleIn) {
+          const cp1x = a.handleOut ? a.handleOut.x : a.x;
+          const cp1y = a.handleOut ? a.handleOut.y : a.y;
+          const cp2x = b.handleIn ? b.handleIn.x : b.x;
+          const cp2y = b.handleIn ? b.handleIn.y : b.y;
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, b.x, b.y);
+        } else {
+          ctx.lineTo(b.x, b.y);
+        }
+      }
+      if (closed) {
+        const last = points[points.length - 1];
+        const first = points[0];
+        if (last.handleOut || first.handleIn) {
+          const cp1x = last.handleOut ? last.handleOut.x : last.x;
+          const cp1y = last.handleOut ? last.handleOut.y : last.y;
+          const cp2x = first.handleIn ? first.handleIn.x : first.x;
+          const cp2y = first.handleIn ? first.handleIn.y : first.y;
+          ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, first.x, first.y);
+        } else {
+          ctx.lineTo(first.x, first.y);
+        }
+        ctx.closePath();
+      }
+      return;
+    }
+
+    traceVectorPolygon(ctx, points, radius);
+    if (closed) ctx.closePath();
+  }
+
   function traceVectorPolygon(ctx, points, radius) {
     if (!points || points.length < 2) return;
     if (!radius || radius <= 0 || points.length < 3) {
@@ -2287,8 +2408,7 @@
         ctx.fillStyle = path.fill || vectorState.activeStroke;
         ctx.fillText(path.text || "TEXTO", path.x, path.y);
       } else {
-        traceVectorPolygon(ctx, path.points, path.cornerRadius || 0);
-        if (path.closed) ctx.closePath();
+        traceVectorPath(ctx, path.points, Boolean(path.closed), path.cornerRadius || 0);
         const lineWidth = path.strokeWidth ?? vectorState.activeStrokeWidth;
         const applyStroke = () => {
           if (lineWidth <= 0) return;
@@ -2324,7 +2444,10 @@
       ctx.restore();
     });
 
-    getActiveVectorFamily()?.renderOverlay?.(ctx, createVectorContext());
+    const toolCtx = createVectorContext();
+    const activeFam = getActiveVectorFamily();
+    activeFam?.render?.(ctx, toolCtx);
+    activeFam?.renderOverlay?.(ctx, toolCtx);
   }
 
   function cloneVectorItems(sources, offset = 0) {
@@ -2429,7 +2552,10 @@
     return {
       render(ctx) {
         const cfg = getAreaConfig(areaId);
-        getActiveGenericFamily(cfg)?.renderOverlay?.(ctx, createGenericAreaContext(cfg));
+        const toolCtx = createGenericAreaContext(cfg);
+        const activeFam = getActiveGenericFamily(cfg);
+        activeFam?.render?.(ctx, toolCtx);
+        activeFam?.renderOverlay?.(ctx, toolCtx);
       },
       onMouseDown(x, y, meta) {
         const cfg = getAreaConfig(areaId);
@@ -2467,7 +2593,10 @@
   window.RoblesStudio = RoblesCore;
   window.RoblesCore = RoblesCore;
 
+  flushPendingTools();
+
   const refreshBarsIfActive = () => {
+    flushPendingTools();
     renderAreaBars(state.activeArea);
   };
 

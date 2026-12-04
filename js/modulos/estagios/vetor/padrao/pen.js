@@ -1,6 +1,4 @@
 (() => {
-  window.RoblesVectorTools = window.RoblesVectorTools || [];
-
   const getIcon = (key, group, fallback) =>
     window.RoblesIcons?.get?.(key, group) || fallback;
 
@@ -19,7 +17,8 @@
 
   const POPOVER_ID = "robles-pen-side-popover";
   const TOAST_ID = "robles-pen-toast";
-  const CLOSE_SNAP_RADIUS = 10;
+  const CLOSE_SNAP_RADIUS = 12;
+  const HIT_RADIUS = 8;
 
   let outsideClickBound = false;
   let keydownBound = false;
@@ -124,6 +123,7 @@
     }
 
     ctx.state._penDraft = null;
+    ctx.state._penDragTarget = null;
   }
 
   function bindKeyboardShortcuts() {
@@ -133,21 +133,40 @@
     document.addEventListener("keydown", (e) => {
       const ctx = latestToolCtx;
       if (!ctx || !isPenInPadrao(ctx)) return;
-      const draft = ctx.state?._penDraft;
-      if (!draft) return;
 
       const activeTag = document.activeElement?.tagName?.toLowerCase();
       if (activeTag === "input" || activeTag === "textarea") return;
 
+      const draft = ctx.state?._penDraft;
+      const draftPath = draft ? ctx.ws?.paths?.[draft.pathIndex] : null;
+
       if (e.key === "Enter") {
+        if (!draft) return;
         e.preventDefault();
         finishActivePenPath(ctx, false);
         showToast("Caminho finalizado");
         ctx.sync?.();
       } else if (e.key === "Escape") {
+        if (!draft) return;
         e.preventDefault();
         finishActivePenPath(ctx, false);
         showToast("Desenho encerrado");
+        ctx.sync?.();
+      } else if ((e.key === "Backspace" || e.key === "Delete") && draftPath?.points?.length) {
+        e.preventDefault();
+        ctx.snapshot?.();
+        draftPath.points.pop();
+        if (!draftPath.points.length) {
+          ctx.ws.paths.splice(draft.pathIndex, 1);
+          ctx.state._penDraft = null;
+          ctx.ws.selectedIndex = Math.max(-1, ctx.ws.paths.length - 1);
+          showToast("Caminho removido");
+        } else {
+          const lastIdx = draftPath.points.length - 1;
+          ctx.state._penSelectedNodeIndex = lastIdx;
+          draft.activeNodeIndex = lastIdx;
+          showToast("Último nó removido");
+        }
         ctx.sync?.();
       }
     });
@@ -182,6 +201,23 @@
       return idx;
     }
     return path.points.length - 1;
+  }
+
+  function hitTestNodeOrHandle(path, x, y) {
+    if (!hasPathPoints(path)) return null;
+    for (let i = path.points.length - 1; i >= 0; i--) {
+      const pt = path.points[i];
+      if (pt.handleOut && Math.hypot(x - pt.handleOut.x, y - pt.handleOut.y) <= HIT_RADIUS) {
+        return { kind: "handleOut", nodeIndex: i };
+      }
+      if (pt.handleIn && Math.hypot(x - pt.handleIn.x, y - pt.handleIn.y) <= HIT_RADIUS) {
+        return { kind: "handleIn", nodeIndex: i };
+      }
+      if (Math.hypot(x - pt.x, y - pt.y) <= HIT_RADIUS) {
+        return { kind: "node", nodeIndex: i };
+      }
+    }
+    return null;
   }
 
   function smoothNodeAt(path, index) {
@@ -554,6 +590,7 @@
 
   const penToolFamily = {
     id: "penGroup",
+    area: "vector",
     shortcut: "p",
     submodes: ["normal"],
     order: 4,
@@ -572,12 +609,17 @@
       hidePenPopover();
     },
 
+    onBlur(ctx) {
+      if (ctx?.state) ctx.state._penPopoverMode = null;
+      hidePenPopover();
+    },
+
     variants: [
       {
         id: "penDraw",
         label: "Caneta Vetorial (P)",
         description:
-          "Clique para nós de canto, arraste para curvas Bézier e clique no início para fechar.",
+          "Clique para nós de canto, arraste para curvas Bézier, edite nós/alças e clique no início para fechar.",
         preview: "",
         icon: PEN_MAIN_ICON,
         onAction(ctx) {
@@ -717,6 +759,7 @@
 
       const draft = ctx.state._penDraft;
       const draftPath = draft ? ctx.ws?.paths?.[draft.pathIndex] : null;
+      const selectedPath = draftPath || ctx.getSelectedPath?.();
 
       if (draft && draftPath && Array.isArray(draftPath.points) && draftPath.points.length > 0) {
         const firstPt = draftPath.points[0];
@@ -727,7 +770,22 @@
           ctx.ws.selectedIndex = draft.pathIndex;
           ctx.state._penSelectedNodeIndex = 0;
           ctx.state._penDraft = null;
+          ctx.state._penDragTarget = null;
           showToast("Caminho fechado");
+          ctx.sync();
+          return;
+        }
+
+        const hitDraft = hitTestNodeOrHandle(draftPath, x, y);
+        if (hitDraft && hitDraft.nodeIndex < draftPath.points.length - 1) {
+          ctx.state._penSelectedNodeIndex = hitDraft.nodeIndex;
+          ctx.state._penDragTarget = {
+            pathIndex: draft.pathIndex,
+            kind: hitDraft.kind,
+            nodeIndex: hitDraft.nodeIndex,
+            lastX: x,
+            lastY: y,
+          };
           ctx.sync();
           return;
         }
@@ -740,8 +798,27 @@
         draft.activeNodeIndex = nodeIndex;
         draft.isDraggingHandle = true;
         draft.hoverPos = { x, y };
+        ctx.state._penDragTarget = null;
         ctx.sync();
         return;
+      }
+
+      if (selectedPath && !draft) {
+        const pathIdx = ctx.ws?.paths?.indexOf?.(selectedPath) ?? -1;
+        const hit = hitTestNodeOrHandle(selectedPath, x, y);
+        if (hit && pathIdx >= 0) {
+          ctx.ws.selectedIndex = pathIdx;
+          ctx.state._penSelectedNodeIndex = hit.nodeIndex;
+          ctx.state._penDragTarget = {
+            pathIndex: pathIdx,
+            kind: hit.kind,
+            nodeIndex: hit.nodeIndex,
+            lastX: x,
+            lastY: y,
+          };
+          ctx.sync();
+          return;
+        }
       }
 
       createNewPenPath(x, y, ctx);
@@ -751,7 +828,41 @@
     onPointerMove(x, y, ctx) {
       latestToolCtx = ctx;
       if (ctx.state.submode !== "normal") return;
-      const draft = ctx.state._penDraft;
+
+      const dragTarget = ctx.state?._penDragTarget;
+      if (dragTarget) {
+        const targetPath = ctx.ws?.paths?.[dragTarget.pathIndex];
+        const node = targetPath?.points?.[dragTarget.nodeIndex];
+        if (node) {
+          const dx = x - dragTarget.lastX;
+          const dy = y - dragTarget.lastY;
+          dragTarget.lastX = x;
+          dragTarget.lastY = y;
+
+          if (dragTarget.kind === "node") {
+            node.x += dx;
+            node.y += dy;
+            if (node.handleIn) {
+              node.handleIn.x += dx;
+              node.handleIn.y += dy;
+            }
+            if (node.handleOut) {
+              node.handleOut.x += dx;
+              node.handleOut.y += dy;
+            }
+          } else if (dragTarget.kind === "handleOut") {
+            node.handleOut = { x, y };
+            node.handleIn = { x: node.x - (x - node.x), y: node.y - (y - node.y) };
+          } else if (dragTarget.kind === "handleIn") {
+            node.handleIn = { x, y };
+            node.handleOut = { x: node.x - (x - node.x), y: node.y - (y - node.y) };
+          }
+          ctx.sync();
+          return;
+        }
+      }
+
+      const draft = ctx.state?._penDraft;
       if (!draft) return;
 
       const draftPath = ctx.ws?.paths?.[draft.pathIndex];
@@ -770,6 +881,9 @@
           if (Math.hypot(dx, dy) > 1.5) {
             node.handleOut = { x: node.x + dx, y: node.y + dy };
             node.handleIn = { x: node.x - dx, y: node.y - dy };
+          } else {
+            node.handleOut = null;
+            node.handleIn = null;
           }
         }
       }
@@ -779,9 +893,12 @@
 
     onPointerUp(_x, _y, ctx) {
       latestToolCtx = ctx;
-      const draft = ctx?.state?._penDraft;
-      if (!draft) return;
-      draft.isDraggingHandle = false;
+      if (ctx?.state) {
+        ctx.state._penDragTarget = null;
+        if (ctx.state._penDraft) {
+          ctx.state._penDraft.isDraggingHandle = false;
+        }
+      }
       ctx.sync();
     },
 
@@ -814,15 +931,18 @@
           Math.hypot(draft.hoverPos.x - pts[0].x, draft.hoverPos.y - pts[0].y) <=
             CLOSE_SNAP_RADIUS;
 
-        ctx.strokeStyle = canClose ? "#10b981" : "rgba(245, 158, 11, 0.75)";
+        ctx.strokeStyle = canClose ? "#10b981" : "rgba(245, 158, 11, 0.85)";
         ctx.lineWidth = 1.25;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
         ctx.moveTo(lastPt.x, lastPt.y);
+
         if (lastPt.handleOut) {
-          ctx.quadraticCurveTo(
+          ctx.bezierCurveTo(
             lastPt.handleOut.x,
             lastPt.handleOut.y,
+            draft.hoverPos.x,
+            draft.hoverPos.y,
             draft.hoverPos.x,
             draft.hoverPos.y
           );
@@ -865,25 +985,25 @@
 
         if (pt.handleIn || pt.handleOut) {
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, isActive || canCloseHere ? 4.5 : 3.5, 0, Math.PI * 2);
+          ctx.arc(pt.x, pt.y, isActive || canCloseHere ? 5 : 3.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         } else {
-          const size = isActive || canCloseHere ? 8 : 6;
+          const size = isActive || canCloseHere ? 8.5 : 6;
           ctx.fillRect(pt.x - size / 2, pt.y - size / 2, size, size);
           ctx.strokeRect(pt.x - size / 2, pt.y - size / 2, size, size);
         }
       });
 
-      if (draftPath && pts.length >= 2) {
-        ctx.strokeStyle = "rgba(61, 45, 45, 0.35)";
-        ctx.lineWidth = 1;
+      if (pts.length >= 2) {
+        ctx.strokeStyle = draftPath ? "rgba(61, 45, 45, 0.45)" : "rgba(245, 158, 11, 0.75)";
+        ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
         for (let i = 1; i < pts.length; i++) {
           traceSegment(ctx, pts[i - 1], pts[i]);
         }
-        if (draftPath.closed) {
+        if (targetPath.closed) {
           traceSegment(ctx, pts[pts.length - 1], pts[0]);
         }
         ctx.stroke();
@@ -893,5 +1013,10 @@
     },
   };
 
-  window.RoblesVectorTools.push(penToolFamily);
+  if (typeof window.RoblesRegisterTool === "function") {
+    window.RoblesRegisterTool(penToolFamily, "vector");
+  } else {
+    window.RoblesVectorTools = window.RoblesVectorTools || [];
+    window.RoblesVectorTools.push(penToolFamily);
+  }
 })();

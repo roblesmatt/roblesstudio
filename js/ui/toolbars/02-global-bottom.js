@@ -58,7 +58,6 @@
       isAdjust: true,
       icon: Toolbar.getIcon("adjust", undefined, Toolbar.svg(`<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/>`)),
     },
-
   ];
 
   function isStrokePinned() {
@@ -152,6 +151,7 @@
     panel.dataset.open = open ? "true" : "false";
     panel.style.display = open ? "flex" : "none";
     if (open) {
+      Core.deactivateGlobalSelectionTool?.();
       syncTransformInputs();
       const widthInput = panel.querySelector("[data-tf='w']");
       const heightInput = panel.querySelector("[data-tf='h']");
@@ -171,15 +171,29 @@
     panel.dataset.action = actionId;
     panel.dataset.open = open ? "true" : "false";
     panel.style.display = open ? "flex" : "none";
-    if (open && actionId === "1f-select") Core.setGlobalSelection("object");
-    if (open && actionId === "7f-bezier") {
-      if (Core.state) Core.state.activeTool = "bezier";
-      Core.dispatchCommand?.("bezier", { type: "activate" });
+
+    if (actionId === "1f-select") {
+      if (open) {
+        Core.activateGlobalSelectionTool?.();
+        Core.setGlobalSelection("object");
+      } else {
+        Core.deactivateGlobalSelectionTool?.();
+      }
+    } else if (open) {
+      Core.deactivateGlobalSelectionTool?.();
+      if (actionId === "7f-bezier") {
+        if (Core.state) Core.state.activeTool = "bezier";
+        Core.dispatchCommand?.("bezier", { type: "activate" });
+      }
     }
+
     document.querySelectorAll(".hud-bottom-center [data-bottom-action]").forEach((button) => {
+      const isSelectBtn = button.dataset.bottomAction === "1f-select";
+      const activeBySelectionTool = isSelectBtn && Boolean(Core.state?._selectionToolActive);
       button.classList.toggle(
         "is-active",
-        button.dataset.bottomAction === actionId && open && actionId !== "3f-color"
+        activeBySelectionTool ||
+          (button.dataset.bottomAction === actionId && open && actionId !== "3f-color")
       );
     });
   }
@@ -205,7 +219,9 @@
       Toolbar.host().appendChild(bar);
     }
 
-    const activeBottom = Core.state?.activeBottomAction || "1f-select";
+    const activeBottom = Core.state?._selectionToolActive
+      ? "1f-select"
+      : Core.state?.activeBottomAction || "1f-select";
     const adjustOpen = bottomAdjustPopover?.dataset.open === "true";
     const fillColor = colorPanelModule.normalizeHex(colorPanelModule.getGlobalColor("fill")) || "#3F3F37";
     const strokeColor = colorPanelModule.normalizeHex(colorPanelModule.getGlobalColor("stroke")) || "#3F3F37";
@@ -237,6 +253,7 @@
     syncTransformInputs();
   });
   Core.on("selection:changed", syncTransformInputs);
+  Core.on("selection:tool-state", renderBottomCenterGlobalBar);
   window.addEventListener("resize", () => {
     renderBottomCenterGlobalBar();
     Core.modules[Core.state.activeArea]?.renderBars?.();
