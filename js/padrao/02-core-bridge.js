@@ -76,7 +76,7 @@
     gear: getIcon(
       "gear",
       undefined,
-      `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+      `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
     ),
     exportIcon: getIcon(
       "exportIcon",
@@ -90,41 +90,43 @@
     ),
   };
 
+  /* ========================================================================
+     1. DEFINIÇÃO DOS 4 MÓDULOS ISOLADOS E SEUS 3 ESTÁGIOS EM TEMPO REAL
+     ======================================================================== */
   const AREAS = [
-    { id: "vector", label: "Vetor", unit: "px", icon: ICONS.vector, title: "Área de Vetor" },
-    { id: "pixel", label: "Pixel", unit: "cel", icon: ICONS.pixel, title: "Área de Pixel" },
-    { id: "video", label: "Vídeo", unit: "px", icon: ICONS.video, title: "Área de Vídeo" },
-    { id: "3d", label: "3D", unit: "u", icon: ICONS.cube3d, title: "Área 3D" },
+    { id: "vector", label: "Vetor", unit: "px", icon: ICONS.vector, title: "Módulo de Vetor" },
+    { id: "pixel", label: "Pixel", unit: "cel", icon: ICONS.pixel, title: "Módulo de Pixel" },
+    { id: "video", label: "Vídeo", unit: "px", icon: ICONS.video, title: "Módulo de Vídeo" },
+    { id: "3d", label: "3D", unit: "u", icon: ICONS.cube3d, title: "Módulo 3D" },
   ];
 
   const PRESETS_BY_AREA = {
     vector: ["Traço Limpo", "Curva Bezier", "Grade Vetor"],
     pixel: ["Pixel 1px", "Dither Suave", "Grade Cel"],
     video: ["1080p 30fps", "4K 60fps", "Corte Rápido"],
-    "3d": ["Paramétrico", "Escultura", "Hard Surface"],
+    "3d": ["Paramétrico", "Escultura", "Renderização"],
   };
 
   const STAGES_BY_AREA = {
     vector: [
-      { id: "normal", label: "Normal" },
-      { id: "typography", label: "Tipografia" },
-      { id: "layout", label: "Layout" },
+      { id: "normal", aliases: ["padrao"], label: "Padrão" },
+      { id: "typography", aliases: ["tipografia"], label: "Tipografia" },
+      { id: "layout", aliases: [], label: "Layout" },
     ],
     pixel: [
-      { id: "manipulacao", label: "Manipulação" },
-      { id: "fotografia", label: "Fotografia" },
-      { id: "pintura", label: "Pintura" },
+      { id: "manipulacao", aliases: ["manipulation"], label: "Manipulação" },
+      { id: "fotografia", aliases: ["tratamento"], label: "Tratamento" },
+      { id: "pintura", aliases: ["paint"], label: "Pintura" },
     ],
     video: [
-      { id: "clipe", label: "Clipe" },
-      { id: "animation", label: "Animation" },
-      { id: "3d", label: "3D" },
+      { id: "clipe", aliases: ["clip"], label: "Clipe" },
+      { id: "animation", aliases: ["animacao"], label: "Animação" },
+      { id: "audio", aliases: ["som", "sound"], label: "Som" },
     ],
     "3d": [
-      { id: "parametricos", label: "Paramétricos" },
-      { id: "hardsurface", label: "Hard Surface" },
-      { id: "escultura", label: "Escultura" },
-      { id: "renderizacao", label: "Renderização" },
+      { id: "parametricos", aliases: ["parametrico", "hardsurface"], label: "Paramétrico" },
+      { id: "escultura", aliases: ["sculpt"], label: "Escultura" },
+      { id: "renderizacao", aliases: ["render"], label: "Renderização" },
     ],
   };
 
@@ -134,10 +136,6 @@
     video: "clipe",
     "3d": "parametricos",
   };
-
-  const isValidStageContext = (area, stage) =>
-    AREAS.some((item) => item.id === area) &&
-    STAGES_BY_AREA[area].some((item) => item.id === stage);
 
   const DEFAULT_LAYER_BY_AREA = {
     vector: "l-vec-path",
@@ -159,6 +157,23 @@
     if (!areaOrTab) return currentArea || "vector";
     if (areaOrTab === "sketch") return "pixel";
     return AREAS.some((a) => a.id === areaOrTab) ? areaOrTab : "vector";
+  }
+
+  function normalizeStageId(area, stage) {
+    const normArea = normalizeAreaId(area, "vector");
+    const list = STAGES_BY_AREA[normArea] || [];
+    if (!stage) return DEFAULT_STAGE_BY_AREA[normArea];
+    const direct = list.find((s) => s.id === stage);
+    if (direct) return direct.id;
+    const byAlias = list.find((s) => Array.isArray(s.aliases) && s.aliases.includes(stage));
+    return byAlias ? byAlias.id : stage;
+  }
+
+  function isValidStageContext(area, stage) {
+    const normArea = normalizeAreaId(area, "");
+    if (!AREAS.some((item) => item.id === normArea)) return false;
+    const normStage = normalizeStageId(normArea, stage);
+    return STAGES_BY_AREA[normArea].some((item) => item.id === normStage);
   }
 
   function createCacheCanvas(w = 512, h = 512) {
@@ -206,23 +221,33 @@
       } else if (node.area === "pixel") {
         node.payload = {
           cellSize: 16,
-          strokes: [
-            { x: -64, y: -32, color: "#22c55e" },
-            { x: -48, y: -32, color: "#22c55e" },
-            { x: -32, y: -16, color: "#eab308" },
-            { x: -16, y: 0, color: "#eab308" },
-            { x: 0, y: 16, color: "#22c55e" },
-            { x: 16, y: 16, color: "#22c55e" },
+          layersRGBA: [
+            {
+              id: "rgba-base",
+              name: "Camada RGBA Base",
+              visible: true,
+              opacity: 1,
+              strokes: [
+                { x: -64, y: -32, color: "#22c55e" },
+                { x: -48, y: -32, color: "#22c55e" },
+                { x: -32, y: -16, color: "#eab308" },
+                { x: -16, y: 0, color: "#eab308" },
+                { x: 0, y: 16, color: "#22c55e" },
+                { x: 16, y: 16, color: "#22c55e" },
+              ],
+            },
           ],
+          strokes: [],
         };
       } else if (node.area === "video") {
-        node.payload = { duration: 10, fps: 30, playing: true, videoEl: null };
+        node.payload = { duration: 10, fps: 30, playing: true, tracks: [], audioTracks: [], keyframes: [] };
       } else if (node.area === "3d") {
         node.payload = {
           shape: "box",
           dimensions: { w: 4.0, h: 2.2, d: 3.0 },
           color: "#f59e0b",
-          textureLayerId: "l-vec-path",
+          modifiers: [],
+          materials: {},
         };
       }
     }
@@ -233,19 +258,21 @@
   }
 
   /* ========================================================================
-     HOST VETORIAL
+     2. ESTADO COMPARTILHADO EM TEMPO REAL DENTRO DE CADA MÓDULO (3 ESTÁGIOS)
      ======================================================================== */
+
+  // --- MÓDULO VETOR: Padrão · Tipografia · Layout compartilham `vectorShared` ---
   const VECTOR_SUBMODES = [
     {
       id: "normal",
-      label: "Normal · Prancheta Vetorial",
-      description: "Edição vetorial livre com prancheta e camadas.",
+      label: "Padrão · Prancheta Vetorial",
+      description: "Edição vetorial livre compartilhada com Tipografia e Layout.",
       icon: ICONS.vector,
     },
     {
       id: "typography",
-      label: "Tipografia · Estúdio de Fontes",
-      description: "Desenho de glifos com guias métricas tipográficas.",
+      label: "Tipografia · Criação de Fontes",
+      description: "Desenho de glifos compartilhando as mesmas curvas vetoriais.",
       icon: getIcon(
         "text",
         "vector",
@@ -255,7 +282,7 @@
     {
       id: "layout",
       label: "Layout · Diagramação & Páginas",
-      description: "Composição editorial com colunas, margens e sangria.",
+      description: "Composição editorial compartilhando curvas e glifos em tempo real.",
       icon: getIcon(
         "artboard",
         "vector",
@@ -266,47 +293,132 @@
 
   const VECTOR_GLYPHS = ["A", "B", "C", "G", "N", "R", "S", "&", "7"];
 
+  const vectorShared = {
+    selectedIndex: 0,
+    paths: [
+      {
+        id: "norm-apothecary-card",
+        stage: "normal",
+        type: "shape",
+        closed: true,
+        opacity: 1,
+        fill: "rgba(132, 152, 126, 0.24)",
+        stroke: "#3d2d2d",
+        strokeWidth: 2.2,
+        dash: [],
+        cornerRadius: 12,
+        gradient: "none",
+        points: [
+          { x: -105, y: -85 },
+          { x: 105, y: -85 },
+          { x: 105, y: 85 },
+          { x: -105, y: 85 },
+        ],
+      },
+      {
+        id: "norm-brand-text",
+        stage: "normal",
+        type: "text",
+        text: "ATELIER N° 07",
+        fontSize: 20,
+        opacity: 1,
+        x: 0,
+        y: 5,
+        fill: "#3d2d2d",
+        stroke: "#3d2d2d",
+        points: [{ x: 0, y: 5 }],
+      },
+    ],
+    glyphPaths: [
+      {
+        id: "glyph-demo-stem",
+        stage: "typography",
+        type: "shape",
+        closed: true,
+        opacity: 1,
+        fill: "rgba(61, 45, 45, 0.85)",
+        stroke: "#3d2d2d",
+        strokeWidth: 1.5,
+        dash: [],
+        cornerRadius: 0,
+        gradient: "none",
+        points: [
+          { x: -12, y: -110 },
+          { x: 12, y: -110 },
+          { x: 75, y: 70 },
+          { x: 48, y: 70 },
+          { x: 0, y: -74 },
+          { x: -48, y: 70 },
+          { x: -75, y: 70 },
+        ],
+      },
+    ],
+    layoutFrames: [
+      {
+        id: "lay-header",
+        stage: "layout",
+        type: "textFrame",
+        title: "CABEÇALHO EDITORIAL",
+        body: "Formulação botânica & design industrial minimalista.",
+        opacity: 1,
+        fill: "rgba(255,255,255,0.65)",
+        stroke: "#3d2d2d",
+        points: [
+          { x: -122, y: -165 },
+          { x: 122, y: -165 },
+          { x: 122, y: -95 },
+          { x: -122, y: -95 },
+        ],
+      },
+      {
+        id: "lay-photo",
+        stage: "layout",
+        type: "imageFrame",
+        opacity: 1,
+        fill: "rgba(132, 152, 126, 0.18)",
+        stroke: "#3d2d2d",
+        points: [
+          { x: -122, y: -78 },
+          { x: -6, y: -78 },
+          { x: -6, y: 95 },
+          { x: -122, y: 95 },
+        ],
+      },
+    ],
+  };
+
+  function createVectorStageProxy(stageKey, specificProps) {
+    return Object.assign(specificProps, {
+      get paths() {
+        return vectorShared.paths;
+      },
+      set paths(val) {
+        vectorShared.paths = Array.isArray(val) ? val : [];
+      },
+      get selectedIndex() {
+        return vectorShared.selectedIndex;
+      },
+      set selectedIndex(val) {
+        vectorShared.selectedIndex = val;
+      },
+      get glyphPaths() {
+        return vectorShared.glyphPaths;
+      },
+      get layoutFrames() {
+        return vectorShared.layoutFrames;
+      },
+      stage: stageKey,
+    });
+  }
+
   const vectorWorkspaces = {
-    normal: {
+    normal: createVectorStageProxy("normal", {
       activeFamilyId: null,
       activeVariantByFamily: {},
       artboard: { visible: true, width: 340, height: 340, label: "Prancheta Vetorial · 1080×1080" },
       pivot: { x: 0, y: 0 },
-      selectedIndex: 0,
-      paths: [
-        {
-          id: "norm-apothecary-card",
-          type: "shape",
-          closed: true,
-          opacity: 1,
-          fill: "rgba(132, 152, 126, 0.24)",
-          stroke: "#3d2d2d",
-          strokeWidth: 2.2,
-          dash: [],
-          cornerRadius: 12,
-          gradient: "none",
-          points: [
-            { x: -105, y: -85 },
-            { x: 105, y: -85 },
-            { x: 105, y: 85 },
-            { x: -105, y: 85 },
-          ],
-        },
-        {
-          id: "norm-brand-text",
-          type: "text",
-          text: "ATELIER N° 07",
-          fontSize: 20,
-          opacity: 1,
-          x: 0,
-          y: 5,
-          fill: "#3d2d2d",
-          stroke: "#3d2d2d",
-          points: [{ x: 0, y: 5 }],
-        },
-      ],
-    },
-    typography: {
+    }),
+    typography: createVectorStageProxy("typography", {
       activeFamilyId: null,
       activeVariantByFamily: {},
       glyphIndex: 0,
@@ -318,32 +430,8 @@
       proofSize: 18,
       previewWord: "ATELIER",
       showWordBar: false,
-      selectedIndex: 0,
-      paths: [
-        {
-          id: "glyph-demo-stem",
-          type: "shape",
-          closed: true,
-          opacity: 1,
-          fill: "rgba(61, 45, 45, 0.85)",
-          stroke: "#3d2d2d",
-          strokeWidth: 1.5,
-          dash: [],
-          cornerRadius: 0,
-          gradient: "none",
-          points: [
-            { x: -12, y: -110 },
-            { x: 12, y: -110 },
-            { x: 75, y: 70 },
-            { x: 48, y: 70 },
-            { x: 0, y: -74 },
-            { x: -48, y: 70 },
-            { x: -75, y: 70 },
-          ],
-        },
-      ],
-    },
-    layout: {
+    }),
+    layout: createVectorStageProxy("layout", {
       activeFamilyId: null,
       activeVariantByFamily: {},
       frameKind: "textFrame",
@@ -356,38 +444,7 @@
         showBleed: true,
         label: "Página 1 · A4 Editorial",
       },
-      selectedIndex: 0,
-      paths: [
-        {
-          id: "lay-header",
-          type: "textFrame",
-          title: "CABEÇALHO EDITORIAL",
-          body: "Formulação botânica & design industrial minimalista.",
-          opacity: 1,
-          fill: "rgba(255,255,255,0.65)",
-          stroke: "#3d2d2d",
-          points: [
-            { x: -122, y: -165 },
-            { x: 122, y: -165 },
-            { x: 122, y: -95 },
-            { x: -122, y: -95 },
-          ],
-        },
-        {
-          id: "lay-photo",
-          type: "imageFrame",
-          opacity: 1,
-          fill: "rgba(132, 152, 126, 0.18)",
-          stroke: "#3d2d2d",
-          points: [
-            { x: -122, y: -78 },
-            { x: -6, y: -78 },
-            { x: -6, y: 95 },
-            { x: -122, y: 95 },
-          ],
-        },
-      ],
-    },
+    }),
   };
 
   const vectorState = {
@@ -415,35 +472,74 @@
     redoStack: [],
   };
 
-  /* ========================================================================
-     HOSTS PARA PIXEL, VÍDEO E 3D
-     ======================================================================== */
+  // --- MÓDULO PIXEL: Manipulação · Tratamento · Pintura compartilham `pixelShared` ---
   const PIXEL_SUBMODES = [
     {
       id: "manipulacao",
       label: "Manipulação · Dobra & Liquefazer",
-      description: "Deformação orgânica, dobra e escala de pixels.",
+      description: "Deformação orgânica compartilhada com Tratamento e Pintura.",
       icon: getIcon("subPxManipulacao", "pixel", ICONS.select),
     },
     {
       id: "fotografia",
-      label: "Fotografia · Luz, Cor & Tonality",
-      description: "Ajustes fotográficos, exposição, contraste e balanço tonal.",
+      label: "Tratamento · Luz, Cor & Curva Tonal",
+      description: "Ajustes tonais não-destrutivos nas mesmas camadas RGBA.",
       icon: getIcon("subPxFotografia", "pixel", ICONS.measures),
     },
     {
       id: "pintura",
-      label: "Pintura · Pincel & Grade Raster",
-      description: "Pintura livre e em grade com controle de diâmetro, fluxo e cor.",
+      label: "Pintura · Pincel & Camadas RGBA",
+      description: "Pintura livre compartilhando as mesmas camadas RGBA em tempo real.",
       icon: getIcon("subPxPintura", "pixel", ICONS.pixel),
     },
   ];
 
+  const pixelShared = {
+    cellSize: 16,
+    activeLayerIndex: 0,
+    layersRGBA: [
+      {
+        id: "px-rgba-0",
+        name: "Camada RGBA 1",
+        visible: true,
+        opacity: 1,
+        blendMode: "normal",
+        strokes: [],
+        adjustments: { exposure: 0, contrast: 0, saturation: 0, curve: null },
+      },
+    ],
+  };
+
+  function createPixelStageProxy(stageKey, specificProps) {
+    return Object.assign(specificProps, {
+      get cellSize() {
+        return pixelShared.cellSize;
+      },
+      set cellSize(v) {
+        pixelShared.cellSize = v;
+      },
+      get layersRGBA() {
+        return pixelShared.layersRGBA;
+      },
+      get activeLayer() {
+        return pixelShared.layersRGBA[pixelShared.activeLayerIndex] || pixelShared.layersRGBA[0];
+      },
+      get strokes() {
+        const lyr = pixelShared.layersRGBA[pixelShared.activeLayerIndex] || pixelShared.layersRGBA[0];
+        return lyr.strokes;
+      },
+      set strokes(val) {
+        const lyr = pixelShared.layersRGBA[pixelShared.activeLayerIndex] || pixelShared.layersRGBA[0];
+        lyr.strokes = Array.isArray(val) ? val : [];
+      },
+      stage: stageKey,
+    });
+  }
+
   const pixelWorkspaces = {
-    manipulacao: {
+    manipulacao: createPixelStageProxy("manipulacao", {
       activeFamilyId: null,
       activeVariantByFamily: {},
-      cellSize: 16,
       brushSize: 48,
       warpIntensity: 24,
       scalePercent: 100,
@@ -453,25 +549,20 @@
       liquifyPressure: 55,
       liquifyDensity: 60,
       liquifyMode: "forward",
-      strokes: [],
-    },
-    fotografia: {
+    }),
+    fotografia: createPixelStageProxy("fotografia", {
       activeFamilyId: null,
       activeVariantByFamily: {},
-      cellSize: 16,
       exposure: 0,
       contrast: 0,
       saturation: 0,
-      strokes: [],
-    },
-    pintura: {
+    }),
+    pintura: createPixelStageProxy("pintura", {
       activeFamilyId: null,
       activeVariantByFamily: {},
-      cellSize: 16,
       brushSize: 16,
       flow: 100,
-      strokes: [],
-    },
+    }),
   };
 
   const pixelState = {
@@ -485,31 +576,77 @@
     redoStack: [],
   };
 
+  // --- MÓDULO VÍDEO: Clipe · Animação · Som compartilham `videoShared` ---
   const VIDEO_SUBMODES = [
     {
       id: "clipe",
       label: "Clipe · Cortes & Linha do Tempo",
-      description: "Montagem de faixas, cortes e ritmo temporal.",
+      description: "Montagem de faixas na linha do tempo compartilhada.",
       icon: ICONS.video,
     },
     {
       id: "animation",
-      label: "Animation · Quadros & Movimento",
-      description: "Animação quadro a quadro e interpolação.",
+      label: "Animação · Quadros & Movimento",
+      description: "Animação e keyframes na mesma linha do tempo.",
       icon: ICONS.layers,
     },
     {
-      id: "3d",
-      label: "3D · Câmera & Cena em Vídeo",
-      description: "Movimento de câmera e composição 3D na linha do tempo.",
-      icon: ICONS.cube3d,
+      id: "audio",
+      label: "Som · Áudio & Mixagem",
+      description: "Trilhas sonoras e envelope sincronizados na mesma linha do tempo.",
+      icon: getIcon("audio", "video", ICONS.measures),
     },
   ];
 
+  const videoShared = {
+    fps: 30,
+    duration: 10,
+    currentTime: 0,
+    clips: [],
+    keyframes: [],
+    audioTracks: [],
+  };
+
+  function createVideoStageProxy(stageKey, specificProps) {
+    return Object.assign(specificProps, {
+      get fps() {
+        return videoShared.fps;
+      },
+      set fps(v) {
+        videoShared.fps = v;
+      },
+      get duration() {
+        return videoShared.duration;
+      },
+      set duration(v) {
+        videoShared.duration = v;
+      },
+      get currentTime() {
+        return videoShared.currentTime;
+      },
+      set currentTime(v) {
+        videoShared.currentTime = v;
+      },
+      get clips() {
+        return videoShared.clips;
+      },
+      set clips(v) {
+        videoShared.clips = Array.isArray(v) ? v : [];
+      },
+      get keyframes() {
+        return videoShared.keyframes;
+      },
+      get audioTracks() {
+        return videoShared.audioTracks;
+      },
+      stage: stageKey,
+    });
+  }
+
   const videoWorkspaces = {
-    clipe: { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
-    animation: { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
-    "3d": { activeFamilyId: null, activeVariantByFamily: {}, fps: 30, duration: 10, clips: [] },
+    clipe: createVideoStageProxy("clipe", { activeFamilyId: null, activeVariantByFamily: {} }),
+    animation: createVideoStageProxy("animation", { activeFamilyId: null, activeVariantByFamily: {} }),
+    audio: createVideoStageProxy("audio", { activeFamilyId: null, activeVariantByFamily: {} }),
   };
 
   const videoState = {
@@ -518,38 +655,62 @@
     dragLast: null,
   };
 
+  // --- MÓDULO 3D: Paramétrico · Escultura · Renderização compartilham `threeDShared` ---
   const THREE_D_SUBMODES = [
     {
       id: "parametricos",
-      label: "Paramétricos · Dimensões & Forma",
-      description: "Modelagem paramétrica por cotas e primitivas.",
+      label: "Paramétrico · Dimensões & Forma",
+      description: "Modelagem paramétrica na malha 3D compartilhada.",
       icon: ICONS.cube3d,
-    },
-    {
-      id: "hardsurface",
-      label: "Hard Surface · Chanfro & Encaixe",
-      description: "Peças técnicas, chanfros e estruturas mecânicas.",
-      icon: ICONS.measures,
     },
     {
       id: "escultura",
       label: "Escultura · Volume & Superfície",
-      description: "Escultura orgânica e deformação de malha.",
+      description: "Escultura orgânica na mesma malha 3D em tempo real.",
       icon: ICONS.hand,
     },
     {
       id: "renderizacao",
       label: "Renderização · Luz & Materiais",
-      description: "Acabamento visual, materiais e prévia de render.",
+      description: "Shaders, metais e iluminação na mesma malha 3D.",
       icon: ICONS.eye,
     },
   ];
 
+  const threeDShared = {
+    shape: "box",
+    dimensions: { w: 4, h: 2.2, d: 3 },
+    vertices: [],
+    faces: [],
+    modifiers: [],
+    materials: {},
+  };
+
+  function createThreeDStageProxy(stageKey, specificProps) {
+    return Object.assign(specificProps, {
+      get shape() {
+        return threeDShared.shape;
+      },
+      set shape(v) {
+        threeDShared.shape = v;
+      },
+      get dimensions() {
+        return threeDShared.dimensions;
+      },
+      set dimensions(v) {
+        threeDShared.dimensions = v;
+      },
+      get mesh() {
+        return threeDShared;
+      },
+      stage: stageKey,
+    });
+  }
+
   const threeDWorkspaces = {
-    parametricos: { activeFamilyId: null, activeVariantByFamily: {}, shape: "box", dimensions: { w: 4, h: 2.2, d: 3 } },
-    hardsurface: { activeFamilyId: null, activeVariantByFamily: {}, shape: "plate", dimensions: { w: 4.6, h: 0.45, d: 3.6 } },
-    escultura: { activeFamilyId: null, activeVariantByFamily: {}, shape: "prism", dimensions: { w: 2.2, h: 2.8, d: 2.2 } },
-    renderizacao: { activeFamilyId: null, activeVariantByFamily: {}, shape: "box", dimensions: { w: 4, h: 2.2, d: 3 } },
+    parametricos: createThreeDStageProxy("parametricos", { activeFamilyId: null, activeVariantByFamily: {} }),
+    escultura: createThreeDStageProxy("escultura", { activeFamilyId: null, activeVariantByFamily: {} }),
+    renderizacao: createThreeDStageProxy("renderizacao", { activeFamilyId: null, activeVariantByFamily: {} }),
   };
 
   const threeDState = {
@@ -578,6 +739,9 @@
   const initializedAreaTools = new Set();
   let vectorClipboard = null;
 
+  /* ========================================================================
+     3. ESTADO CENTRAL DO CORE (SEM SINCRONIA AUTOMÁTICA PESADA ENTRE MÓDULOS)
+     ======================================================================== */
   const state = {
     activeArea: "vector",
     activeStageByArea: { ...DEFAULT_STAGE_BY_AREA },
@@ -614,9 +778,23 @@
       snapToArtboardCenter: true,
       snapStep: 10,
       exportScale: 1,
-      liveSync2Dto3D: true,
     },
-    timeline: { currentTime: 0, fps: 30, playing: true, lastTick: performance.now() },
+    timeline: {
+      get currentTime() {
+        return videoShared.currentTime;
+      },
+      set currentTime(v) {
+        videoShared.currentTime = v;
+      },
+      get fps() {
+        return videoShared.fps;
+      },
+      set fps(v) {
+        videoShared.fps = v;
+      },
+      playing: true,
+      lastTick: performance.now(),
+    },
     defaultCamera: { yaw: -0.62, pitch: 0.48, zoom: 42, panX: 0, panY: 0 },
     camera: { yaw: -0.62, pitch: 0.48, zoom: 42, panX: 0, panY: 0 },
     camera2D: { zoom: 1, panX: 0, panY: 0 },
@@ -629,8 +807,8 @@
     layersTree: [
       {
         id: "grp-3d",
-        name: "3D · Modelo Principal",
-        meta: "3 Layers",
+        name: "3D · Malha Compartilhada",
+        meta: "Paramétrico · Escultura · Render",
         kind: "group",
         area: "3d",
         expanded: true,
@@ -639,8 +817,8 @@
         children: [
           {
             id: "l-param-base",
-            name: "Cubo Paramétrico",
-            meta: "Textura: Vetor Vivo",
+            name: "Malha Principal 3D",
+            meta: "Paramétrico · Escultura · Render",
             kind: "item",
             area: "3d",
             visible: true,
@@ -649,45 +827,14 @@
               shape: "box",
               dimensions: { w: 4.0, h: 2.2, d: 3.0 },
               color: "#f59e0b",
-              textureLayerId: "l-vec-path",
-            },
-          },
-          {
-            id: "l-sculpt-mesh",
-            name: "Volume Escultura",
-            meta: "Malha Orgânica",
-            kind: "item",
-            area: "3d",
-            visible: true,
-            swatch: "linear-gradient(135deg,#fb923c,#f59e0b)",
-            payload: {
-              shape: "prism",
-              dimensions: { w: 2.2, h: 2.8, d: 2.2 },
-              color: "#fb923c",
-              textureLayerId: "l-px-canvas",
-            },
-          },
-          {
-            id: "l-hard-part",
-            name: "Peça Hard Surface",
-            meta: "Chanfro & Encaixe",
-            kind: "item",
-            area: "3d",
-            visible: true,
-            swatch: "linear-gradient(135deg,#60a5fa,#3b82f6)",
-            payload: {
-              shape: "plate",
-              dimensions: { w: 4.6, h: 0.45, d: 3.6 },
-              color: "#3b82f6",
-              textureLayerId: null,
             },
           },
         ],
       },
       {
         id: "grp-2d",
-        name: "Vetor, Pixel & Vídeo",
-        meta: "3 Layers",
+        name: "Camadas por Módulo",
+        meta: "Vetor · Pixel · Vídeo",
         kind: "group",
         area: "vector",
         expanded: true,
@@ -696,8 +843,8 @@
         children: [
           {
             id: "l-vec-path",
-            name: "Traçado Vetorial",
-            meta: "Curvas Editáveis",
+            name: "Curvas & Glifos Vetoriais",
+            meta: "Padrão · Tipografia · Layout",
             kind: "item",
             area: "vector",
             visible: true,
@@ -705,8 +852,8 @@
           },
           {
             id: "l-px-canvas",
-            name: "Grade de Pixels",
-            meta: "64 × 40 cel",
+            name: "Camadas RGBA",
+            meta: "Manipulação · Tratamento · Pintura",
             kind: "item",
             area: "pixel",
             visible: true,
@@ -714,8 +861,8 @@
           },
           {
             id: "l-video-track",
-            name: "Faixa de Vídeo",
-            meta: "1920 × 1080 · 30fps",
+            name: "Linha do Tempo",
+            meta: "Clipe · Animação · Som",
             kind: "item",
             area: "video",
             visible: true,
@@ -735,11 +882,13 @@
       return {
         area: "pixel",
         registryKey: "RoblesPixelTools",
+        legacyFamiliesKey: "RoblesPixelToolFamilies",
         submodes: PIXEL_SUBMODES,
         workspaces: pixelWorkspaces,
+        shared: pixelShared,
         toolState: pixelState,
         submodeProp: "submode",
-        activeStage: state.activeStageByArea.pixel || pixelState.submode,
+        activeStage: normalizeStageId("pixel", state.activeStageByArea.pixel || pixelState.submode),
         layerId: "l-px-canvas",
       };
     }
@@ -747,11 +896,13 @@
       return {
         area: "video",
         registryKey: "RoblesVideoTools",
+        legacyFamiliesKey: "RoblesVideoToolFamilies",
         submodes: VIDEO_SUBMODES,
         workspaces: videoWorkspaces,
+        shared: videoShared,
         toolState: videoState,
         submodeProp: "submode",
-        activeStage: state.activeStageByArea.video || videoState.submode,
+        activeStage: normalizeStageId("video", state.activeStageByArea.video || videoState.submode),
         layerId: "l-video-track",
       };
     }
@@ -759,22 +910,26 @@
       return {
         area: "3d",
         registryKey: "Robles3DTools",
+        legacyFamiliesKey: "Robles3DToolFamilies",
         submodes: THREE_D_SUBMODES,
         workspaces: threeDWorkspaces,
+        shared: threeDShared,
         toolState: threeDState,
         submodeProp: "submode",
-        activeStage: state.activeStageByArea["3d"] || threeDState.submode,
+        activeStage: normalizeStageId("3d", state.activeStageByArea["3d"] || threeDState.submode),
         layerId: "l-param-base",
       };
     }
     return {
       area: "vector",
       registryKey: "RoblesVectorTools",
+      legacyFamiliesKey: "RoblesVectorToolFamilies",
       submodes: VECTOR_SUBMODES,
       workspaces: vectorWorkspaces,
+      shared: vectorShared,
       toolState: vectorState,
       submodeProp: "submode",
-      activeStage: state.activeStageByArea.vector || vectorState.submode,
+      activeStage: normalizeStageId("vector", state.activeStageByArea.vector || vectorState.submode),
       layerId: "l-vec-path",
     };
   }
@@ -791,15 +946,20 @@
     const ws = getGenericWorkspace(cfg);
     const fam = getActiveGenericFamily(cfg);
     const variant = getActiveGenericVariant(cfg, fam);
-    const selectedLayer = RoblesCore.findLayer(state.selectedLayerId) || RoblesCore.getLayersForArea(cfg.area)[0] || null;
+    const selectedLayer =
+      RoblesCore.findLayer(state.selectedLayerId) ||
+      RoblesCore.getLayersForArea(cfg.area)[0] ||
+      null;
     const canvas = document.querySelector("canvas");
     const ctx2d = canvas?.getContext?.("2d") || null;
+
     return {
       core: RoblesCore,
       canvas,
       ctx2d,
       state: cfg.toolState,
       ws,
+      shared: cfg.shared,
       workspaces: cfg.workspaces,
       toolId: variant?.id || null,
       getSelectedLayer: () => selectedLayer,
@@ -828,32 +988,48 @@
     };
   }
 
-  function getGenericFamilies(cfg) {
-    const rawList = Array.isArray(window[cfg.registryKey]) ? window[cfg.registryKey] : [];
-    const list = rawList.length
-      ? rawList
-      : [
-          {
-            id: `${cfg.area}DefaultTool`,
-            submodes: cfg.submodes.map((s) => s.id),
-            label: `${cfg.area.toUpperCase()} · Ferramenta Base`,
-            description: "Ferramenta inicial da área ativa.",
-            icon: ICONS[cfg.area === "3d" ? "cube3d" : cfg.area] || ICONS.select,
-            variants: [
-              {
-                id: `${cfg.area}BaseVariant`,
-                label: "Modo Base",
-                description: "Interação direta na área de trabalho.",
-                icon: ICONS.select,
-              },
-            ],
-          },
-        ];
+  /* ========================================================================
+     4. SISTEMA DE PLUG-INS AUTÔNOMO (SEM LISTAS FIXAS NO CORE)
+     ======================================================================== */
+  function collectRegisteredToolsForStage(cfg) {
+    const map = new Map();
 
-    const filtered = list.filter(
-      (t) => t && (!t.submodes || t.submodes.includes(cfg.activeStage))
-    );
-    const activeSet = filtered.length ? filtered : list;
+    const primaryList = Array.isArray(window[cfg.registryKey]) ? window[cfg.registryKey] : [];
+    primaryList.forEach((tool) => {
+      if (!tool || !tool.id) return;
+      const normalizedSubmodes = Array.isArray(tool.submodes)
+        ? tool.submodes.map((s) => normalizeStageId(cfg.area, s))
+        : null;
+      if (!normalizedSubmodes || normalizedSubmodes.includes(cfg.activeStage)) {
+        map.set(tool.id, { ...tool, submodes: normalizedSubmodes });
+      }
+    });
+
+    const legacyStageMap = window[cfg.legacyFamiliesKey];
+    if (legacyStageMap && typeof legacyStageMap === "object") {
+      Object.entries(legacyStageMap).forEach(([rawStage, list]) => {
+        if (normalizeStageId(cfg.area, rawStage) !== cfg.activeStage) return;
+        if (!Array.isArray(list)) return;
+        list.forEach((tool) => {
+          if (!tool || !tool.id || map.has(tool.id)) return;
+          map.set(tool.id, {
+            ...tool,
+            area: cfg.area,
+            submodes: [cfg.activeStage],
+            variants:
+              Array.isArray(tool.variants) && tool.variants.length
+                ? tool.variants
+                : [{ id: `${tool.id}Main`, label: tool.label || tool.id, icon: tool.icon || ICONS.select }],
+          });
+        });
+      });
+    }
+
+    return Array.from(map.values());
+  }
+
+  function getGenericFamilies(cfg) {
+    const activeSet = collectRegisteredToolsForStage(cfg);
 
     activeSet.forEach((fam) => {
       const initKey = `${cfg.area}:${fam.id}`;
@@ -864,6 +1040,7 @@
       }
       fam.onInit?.(createGenericAreaContext(cfg));
     });
+
     return activeSet;
   }
 
@@ -881,6 +1058,9 @@
     return family.variants.find((v) => v.id === chosenId) || family.variants[0];
   }
 
+  /* ========================================================================
+     5. API PÚBLICA DO CORE (RoblesCore / Core)
+     ======================================================================== */
   const RoblesCore = {
     ICONS,
     AREAS,
@@ -893,7 +1073,387 @@
     registerModule(areaId, moduleApi) {
       modules[areaId] = moduleApi;
       this.emit("module:registered", { area: areaId, module: moduleApi });
-      this.invalidateAll();
+      this.invalidateNode(DEFAULT_LAYER_BY_AREA[areaId]);
+    },
+
+    registerTool(toolDef, explicitArea = null) {
+      return registerStandaloneTool(toolDef, explicitArea);
+    },
+
+    getSharedState(area = state.activeArea) {
+      const cfg = getAreaConfig(area);
+      return cfg.shared;
+    },
+
+    /* Bandeja Interna de Ativos + Transferência Explícita Entre Módulos e Estágios */
+    getAssetTray(filterModule = null) {
+      return window.RobliDocument?.getAssetTray?.(filterModule) || [];
+    },
+
+    captureCurrentModuleAsset(customName = null) {
+      const sourceModule = state.activeArea;
+      const sourceStage = state.activeStageByArea[sourceModule] || DEFAULT_STAGE_BY_AREA[sourceModule];
+      const doc = window.RobliDocument;
+      const selectedNode = this.findLayer(state.selectedLayerId);
+
+      // Captura o layout estrutural ativo do estágio atual (dimensões, margens, colunas, sangria, etc.)
+      const docLayout = doc?.getLayout?.(sourceModule, sourceStage) || {};
+      const coreLayout = this.getStageLayout(sourceModule, sourceStage) || {};
+      const stageLayout = JSON.parse(JSON.stringify({ ...coreLayout, ...docLayout }));
+
+      if (sourceModule === "vector") {
+        if (sourceStage === "layout" && vectorWorkspaces.layout?.page) {
+          stageLayout.page = { ...vectorWorkspaces.layout.page, ...(stageLayout.page || {}) };
+        } else if (sourceStage === "normal" && vectorWorkspaces.normal?.artboard) {
+          stageLayout.artboard = { ...vectorWorkspaces.normal.artboard, ...(stageLayout.artboard || {}) };
+        }
+      }
+
+      let payload = { stageLayout };
+      let previewDataUrl = null;
+
+      if (sourceModule === "vector") {
+        payload = {
+          ...payload,
+          paths: JSON.parse(JSON.stringify(vectorShared.paths)),
+          glyphPaths: JSON.parse(JSON.stringify(vectorShared.glyphPaths)),
+          layoutFrames: JSON.parse(JSON.stringify(vectorShared.layoutFrames)),
+        };
+      } else if (sourceModule === "pixel") {
+        payload = {
+          ...payload,
+          cellSize: pixelShared.cellSize,
+          layersRGBA: JSON.parse(JSON.stringify(pixelShared.layersRGBA)),
+        };
+      } else if (sourceModule === "video") {
+        payload = {
+          ...payload,
+          fps: videoShared.fps,
+          duration: videoShared.duration,
+          clips: JSON.parse(JSON.stringify(videoShared.clips)),
+          keyframes: JSON.parse(JSON.stringify(videoShared.keyframes)),
+          audioTracks: JSON.parse(JSON.stringify(videoShared.audioTracks)),
+        };
+      } else if (sourceModule === "3d") {
+        payload = {
+          ...payload,
+          shape: threeDShared.shape,
+          dimensions: { ...threeDShared.dimensions },
+          modifiers: JSON.parse(JSON.stringify(threeDShared.modifiers)),
+          materials: JSON.parse(JSON.stringify(threeDShared.materials)),
+        };
+      }
+
+      if (selectedNode?.cacheCanvas instanceof HTMLCanvasElement) {
+        try {
+          previewDataUrl = selectedNode.cacheCanvas.toDataURL("image/png");
+        } catch (_) {}
+      }
+
+      if (!previewDataUrl) {
+        try {
+          const snapCanvas = createCacheCanvas(420, 420);
+          const sctx = snapCanvas.getContext("2d");
+          if (sctx) {
+            sctx.translate(210, 210);
+            if (sourceModule === "vector") {
+              renderVectorScene(sctx);
+            } else {
+              renderImportedAssetsFallback(sctx, sourceModule, sourceStage);
+            }
+            previewDataUrl = snapCanvas.toDataURL("image/png");
+          }
+        } catch (_) {}
+      }
+
+      const sourceMeta = this.getAreaMeta(sourceModule);
+      const layoutLabel = stageLayout.activeLayoutName || selectedNode?.name || sourceMeta.label;
+      const assetName = customName || `${layoutLabel} (${sourceMeta.label})`;
+
+      if (doc?.pushAssetToTray) {
+        return doc.pushAssetToTray({
+          name: assetName,
+          sourceModule,
+          sourceStage,
+          sourceNodeId: selectedNode?.id || null,
+          payload,
+          previewDataUrl,
+        });
+      }
+
+      return {
+        id: `asset-${Date.now().toString(36)}`,
+        name: assetName,
+        sourceModule,
+        sourceStage,
+        payload,
+        previewDataUrl,
+        createdAt: Date.now(),
+      };
+    },
+
+    sendAssetTo(moduloDestino, options = {}) {
+      const targetModule = normalizeAreaId(moduloDestino, "");
+      if (!AREAS.some((a) => a.id === targetModule)) return null;
+
+      const targetStage = normalizeStageId(
+        targetModule,
+        options.targetStage || options.stage || DEFAULT_STAGE_BY_AREA[targetModule]
+      );
+
+      const doc = window.RobliDocument;
+      let asset = options.assetId
+        ? this.getAssetTray().find((a) => a.id === options.assetId)
+        : null;
+
+      if (!asset) {
+        asset = this.captureCurrentModuleAsset(options.name || null);
+      }
+      if (!asset) return null;
+
+      const targetMeta = this.getAreaMeta(targetModule);
+      const sourceMeta = this.getAreaMeta(asset.sourceModule);
+      const targetGroup = this.findLayer(targetModule === "3d" ? "grp-3d" : "grp-2d");
+      const newLayerId = `asset-${targetModule}-${Date.now().toString(36)}`;
+      const clonedData = JSON.parse(JSON.stringify(asset.payload || {}));
+
+      // 0) Propaga e adapta o mesmo layout estrutural (dimensões, margens, colunas, sangria) para o destino
+      const incomingLayout = clonedData.stageLayout && typeof clonedData.stageLayout === "object"
+        ? { ...clonedData.stageLayout }
+        : {};
+
+      if (Object.keys(incomingLayout).length > 0) {
+        if (targetModule === "vector" && targetStage === "layout") {
+          const srcPage = incomingLayout.page || incomingLayout.artboard || {};
+          const w = srcPage.width || incomingLayout.width || vectorWorkspaces.layout.page.width;
+          const h = srcPage.height || incomingLayout.height || vectorWorkspaces.layout.page.height;
+          const nextPage = {
+            ...vectorWorkspaces.layout.page,
+            ...srcPage,
+            width: w,
+            height: h,
+            margin: srcPage.margin ?? incomingLayout.margin ?? vectorWorkspaces.layout.page.margin,
+            columns: srcPage.columns ?? incomingLayout.columns ?? vectorWorkspaces.layout.page.columns,
+            gutter: srcPage.gutter ?? incomingLayout.gutter ?? vectorWorkspaces.layout.page.gutter,
+            showBleed: Boolean(srcPage.showBleed || srcPage.bleed || incomingLayout.bleed),
+            label: incomingLayout.activeLayoutName || asset.name,
+          };
+          vectorWorkspaces.layout.page = nextPage;
+          incomingLayout.page = nextPage;
+        } else if (targetModule === "vector" && targetStage === "normal") {
+          const srcAb = incomingLayout.artboard || incomingLayout.page || {};
+          const w = srcAb.width || incomingLayout.width || vectorWorkspaces.normal.artboard.width;
+          const h = srcAb.height || incomingLayout.height || vectorWorkspaces.normal.artboard.height;
+          const nextAb = {
+            ...vectorWorkspaces.normal.artboard,
+            ...srcAb,
+            visible: true,
+            width: w,
+            height: h,
+            label: incomingLayout.activeLayoutName || asset.name,
+          };
+          vectorWorkspaces.normal.artboard = nextAb;
+          incomingLayout.artboard = nextAb;
+        }
+
+        doc?.setLayout?.(targetModule, targetStage, incomingLayout);
+        this.setStageLayout(targetModule, targetStage, incomingLayout);
+      }
+
+      // 1) Injeta todos os elementos vetoriais/visuais no pool vivo do módulo/estágio de destino
+      if (targetModule === "vector") {
+        const allIncomingVectorItems = [
+          ...(Array.isArray(clonedData.paths) ? clonedData.paths : []),
+          ...(Array.isArray(clonedData.glyphPaths) ? clonedData.glyphPaths : []),
+          ...(Array.isArray(clonedData.layoutFrames) ? clonedData.layoutFrames : []),
+        ];
+
+        if (targetStage === "typography") {
+          allIncomingVectorItems.forEach((p, idx) => {
+            vectorShared.glyphPaths.push({
+              ...p,
+              id: `imp-glyph-${Date.now().toString(36)}-${idx}`,
+              stage: "typography",
+            });
+          });
+        } else if (targetStage === "layout") {
+          allIncomingVectorItems.forEach((item, idx) => {
+            vectorShared.layoutFrames.push({
+              ...item,
+              id: `imp-frame-${Date.now().toString(36)}-${idx}`,
+              stage: "layout",
+            });
+          });
+        } else {
+          allIncomingVectorItems.forEach((p, idx) => {
+            vectorShared.paths.push({
+              ...p,
+              id: `imp-path-${Date.now().toString(36)}-${idx}`,
+              stage: "normal",
+            });
+          });
+          if (vectorShared.paths.length) {
+            vectorShared.selectedIndex = vectorShared.paths.length - 1;
+          }
+        }
+      } else if (targetModule === "pixel") {
+        if (Array.isArray(clonedData.layersRGBA) && clonedData.layersRGBA.length) {
+          clonedData.layersRGBA.forEach((lyr, idx) => {
+            pixelShared.layersRGBA.push({
+              ...lyr,
+              id: `imp-rgba-${Date.now().toString(36)}-${idx}`,
+              name: `${asset.name} · ${lyr.name || "Camada"}`,
+              stage: targetStage,
+              importedAsset: clonedData,
+              previewDataUrl: lyr.previewDataUrl || asset.previewDataUrl || null,
+            });
+          });
+          pixelShared.activeLayerIndex = pixelShared.layersRGBA.length - 1;
+        } else {
+          pixelShared.layersRGBA.push({
+            id: `imp-rgba-${Date.now().toString(36)}`,
+            name: asset.name,
+            stage: targetStage,
+            visible: true,
+            opacity: 1,
+            blendMode: "normal",
+            strokes: [],
+            importedAsset: clonedData,
+            previewDataUrl: asset.previewDataUrl || null,
+          });
+          pixelShared.activeLayerIndex = pixelShared.layersRGBA.length - 1;
+        }
+      } else if (targetModule === "video") {
+        const clipEntry = {
+          id: `imp-clip-${Date.now().toString(36)}`,
+          name: asset.name,
+          stage: targetStage,
+          start: videoShared.currentTime || 0,
+          duration: Math.min(5, videoShared.duration || 10),
+          sourceModule: asset.sourceModule,
+          data: clonedData,
+          previewDataUrl: asset.previewDataUrl || null,
+        };
+        if (targetStage === "audio") {
+          videoShared.audioTracks.push(clipEntry);
+        } else if (targetStage === "animation") {
+          videoShared.clips.push(clipEntry);
+          videoShared.keyframes.push({
+            id: `kf-${Date.now().toString(36)}`,
+            time: videoShared.currentTime || 0,
+            clipId: clipEntry.id,
+          });
+        } else {
+          videoShared.clips.push(clipEntry);
+        }
+      } else if (targetModule === "3d") {
+        const srcDims = clonedData.dimensions || incomingLayout.dimensions;
+        if (srcDims) {
+          threeDShared.dimensions = { ...threeDShared.dimensions, ...srcDims };
+        } else if (incomingLayout.width && incomingLayout.height) {
+          threeDShared.dimensions = {
+            ...threeDShared.dimensions,
+            w: Number((incomingLayout.width / 20).toFixed(2)),
+            h: Number((incomingLayout.height / 20).toFixed(2)),
+            d: incomingLayout.depth ? Number((incomingLayout.depth / 20).toFixed(2)) : threeDShared.dimensions.d,
+          };
+        }
+        if (clonedData.shape) threeDShared.shape = clonedData.shape;
+        threeDShared.modifiers.push({
+          id: `imp-3d-${Date.now().toString(36)}`,
+          type: "importedProfile",
+          stage: targetStage,
+          name: asset.name,
+          sourceModule: asset.sourceModule,
+          data: clonedData,
+          previewDataUrl: asset.previewDataUrl || null,
+        });
+      }
+
+      // 2) Registra camada na árvore lateral
+      const importedNode = hydrateSceneNode({
+        id: newLayerId,
+        name: options.name || `${asset.name} → ${targetMeta.label}`,
+        meta: `Ativo de ${sourceMeta.label} · ${targetStage}`,
+        kind: "item",
+        area: targetModule,
+        visible: true,
+        swatch:
+          targetModule === "3d"
+            ? "linear-gradient(135deg,#f59e0b,#38bdf8)"
+            : targetModule === "pixel"
+              ? "linear-gradient(135deg,#22c55e,#38bdf8)"
+              : targetModule === "video"
+                ? "linear-gradient(135deg,#ef4444,#f59e0b)"
+                : "linear-gradient(135deg,#38bdf8,#818cf8)",
+        payload: {
+          importedFromAssetId: asset.id,
+          sourceModule: asset.sourceModule,
+          targetStage,
+          assetData: clonedData,
+          previewDataUrl: asset.previewDataUrl || null,
+        },
+      });
+
+      if (targetGroup && Array.isArray(targetGroup.children)) {
+        targetGroup.children.unshift(importedNode);
+        targetGroup.meta = `${targetGroup.children.length} Layers`;
+      }
+
+      if (doc?.addNode) {
+        const docKind =
+          targetModule === "pixel"
+            ? "raster"
+            : targetModule === "video"
+              ? "timelineClip"
+              : targetModule === "3d"
+                ? "mesh3d"
+                : "vector";
+        doc.addNode(
+          docKind,
+          {
+            id: newLayerId,
+            name: importedNode.name,
+            module: targetModule,
+            sourceAssetId: asset.id,
+            data: importedNode.payload,
+          },
+          { module: targetModule, stage: targetStage, label: `Receber ativo de ${sourceMeta.label}` }
+        );
+      }
+
+      if (Array.isArray(asset.sentTo) && !asset.sentTo.includes(`${targetModule}:${targetStage}`)) {
+        asset.sentTo.push(`${targetModule}:${targetStage}`);
+      }
+
+      this.recordHistory(
+        targetModule,
+        `Ativo recebido: ${sourceMeta.label} → ${targetMeta.label} (${targetStage})`,
+        { layerId: newLayerId, stage: targetStage }
+      );
+
+      this.emit("asset:sent", {
+        asset,
+        fromModule: asset.sourceModule,
+        toModule: targetModule,
+        toStage: targetStage,
+        layerId: newLayerId,
+      });
+
+      // 3) Alterna para o módulo e estágio específicos de destino
+      if (options.switchToTarget !== false) {
+        this.setActiveArea(targetModule);
+        this.setActiveStage(targetModule, targetStage);
+        state.selectedLayerId = newLayerId;
+        state.selectedLayerIds = [newLayerId];
+        state.selectedLayerByArea[targetModule] = newLayerId;
+        this.invalidateNode(DEFAULT_LAYER_BY_AREA[targetModule]);
+        this.invalidateNode(newLayerId);
+        this.emit("ui:update");
+        this.emit("render:request");
+      }
+
+      return { asset, layer: importedNode };
     },
 
     getSelectedLayers(area = state.activeArea, includeLocked = false) {
@@ -980,10 +1540,9 @@
       if (!valid.length) return false;
       const documentModel = window.RobliDocument;
       if (valid.length === 1 && typeof documentModel?.updateLayer === "function") {
-        return documentModel.updateLayer(valid[0].id, valid[0].patch, label);
-      }
-      if (typeof documentModel?.updateLayers === "function") {
-        return documentModel.updateLayers(valid, label);
+        documentModel.updateLayer(valid[0].id, valid[0].patch, label);
+      } else if (typeof documentModel?.updateLayers === "function") {
+        documentModel.updateLayers(valid, label);
       }
       valid.forEach(({ id, patch }) => {
         const node = this.findLayer(id);
@@ -1021,17 +1580,13 @@
             ? `Tipografia · ${value}px`
             : `Traçado · ${property} ${value}`;
       const activeModule = modules[state.activeArea];
-      const moduleUpdated = typeof activeModule?.onGlobalToolStyleChange === "function" &&
-        window.RobliDocument?.applyModuleMutation?.(
-          state.activeArea,
-          label,
-          () => activeModule.onGlobalToolStyleChange(property, value, {
-            target: settings.colorTarget,
-            area: state.activeArea,
-            stage: state.activeStageByArea[state.activeArea],
-          }),
-          { [property]: value, target: settings.colorTarget }
-        );
+      const moduleUpdated =
+        typeof activeModule?.onGlobalToolStyleChange === "function" &&
+        activeModule.onGlobalToolStyleChange(property, value, {
+          target: settings.colorTarget,
+          area: state.activeArea,
+          stage: state.activeStageByArea[state.activeArea],
+        });
       if (!moduleUpdated && !this.commitLayerPatches(changes, label)) {
         this.recordHistory(state.activeArea, label, { params: { [property]: value } });
       }
@@ -1050,13 +1605,8 @@
       const activeModule = modules[state.activeArea];
       if (!nodes.length && typeof activeModule?.onGlobalAdjust === "function") {
         const label = `Ajuste · ${operation}`;
-        const moduleUpdated = window.RobliDocument?.applyModuleMutation?.(
-          state.activeArea,
-          label,
-          () => activeModule.onGlobalAdjust(operation),
-          { operation }
-        );
-        if (!moduleUpdated) return false;
+        if (!activeModule.onGlobalAdjust(operation)) return false;
+        this.recordHistory(state.activeArea, label, { params: { operation } });
         state.selectionBounds = this.getActiveSelectionBounds();
         this.emit("selection:changed", state.selectionBounds);
         this.emit("ui:update");
@@ -1118,13 +1668,7 @@
       }
 
       const label = `Ajuste · ${operation}`;
-      const moduleUpdated = typeof activeModule?.onGlobalAdjust === "function" &&
-        window.RobliDocument?.applyModuleMutation?.(
-          state.activeArea,
-          label,
-          () => activeModule.onGlobalAdjust(operation),
-          { operation }
-        );
+      const moduleUpdated = typeof activeModule?.onGlobalAdjust === "function" && activeModule.onGlobalAdjust(operation);
       const updated = moduleUpdated || this.commitLayerPatches(
         transforms.map(({ node, transform }) => ({ id: node.id, patch: { transform } })),
         label
@@ -1172,13 +1716,7 @@
         };
       });
       const activeModule = modules[state.activeArea];
-      const moduleUpdated = typeof activeModule?.onGlobalTransform === "function" &&
-        window.RobliDocument?.applyModuleMutation?.(
-          state.activeArea,
-          label,
-          () => activeModule.onGlobalTransform(next, prev),
-          { before: prev, after: next }
-        );
+      const moduleUpdated = typeof activeModule?.onGlobalTransform === "function" && activeModule.onGlobalTransform(next, prev);
       const updated = moduleUpdated || this.commitLayerPatches(changes, label);
       if (!updated) return false;
       state.selectionBounds = { ...next };
@@ -1219,17 +1757,10 @@
         const activeModule = modules[area];
         const text = String(payload.text || "Texto").trim().slice(0, 120) || "Texto";
         const fontSize = Math.max(8, Math.min(240, Number(payload.fontSize) || state.globalToolSettings.textSize || 24));
-        const moduleUpdated = typeof activeModule?.onGlobalText === "function" &&
-          window.RobliDocument?.applyModuleMutation?.(
-            area,
-            `Texto adicionado · ${text}`,
-            () => activeModule.onGlobalText(text, fontSize),
-            { text, fontSize }
-          );
-        if (moduleUpdated) {
+        if (typeof activeModule?.onGlobalText === "function" && activeModule.onGlobalText(text, fontSize)) {
+          this.recordHistory(area, `Texto adicionado · ${text}`, { params: { text, fontSize } });
           this.emit("ui:update");
           this.emit("render:request");
-          return;
         }
         return;
       }
@@ -1242,8 +1773,7 @@
       if (command === "transform") {
         const boundsBefore = this.getActiveSelectionBounds();
         const label = payload.label || `Transformar (${payload.width ?? boundsBefore.width}×${payload.height ?? boundsBefore.height})`;
-        const updated = this.applyTransformValues(payload, label);
-        if (!updated) return;
+        this.applyTransformValues(payload, label);
         return;
       }
 
@@ -1285,13 +1815,14 @@
 
     getStageContext(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
       const normalizedArea = normalizeAreaId(area, state.activeArea);
-      const normalizedStage = stage || DEFAULT_STAGE_BY_AREA[normalizedArea];
+      const normalizedStage = normalizeStageId(normalizedArea, stage || DEFAULT_STAGE_BY_AREA[normalizedArea]);
       return `${normalizedArea}:${normalizedStage}`;
     },
 
     getStageMeta(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
       const normalizedArea = normalizeAreaId(area, state.activeArea);
-      return STAGES_BY_AREA[normalizedArea].find((item) => item.id === stage) || null;
+      const normalizedStage = normalizeStageId(normalizedArea, stage);
+      return STAGES_BY_AREA[normalizedArea].find((item) => item.id === normalizedStage) || null;
     },
 
     getStageLayout(area = state.activeArea, stage = state.activeStageByArea[normalizeAreaId(area, state.activeArea)]) {
@@ -1300,15 +1831,17 @@
     },
 
     setActiveStage(area, stage) {
-      if (!isValidStageContext(area, stage)) return false;
-      const normalizedArea = area;
-      if (state.activeStageByArea[normalizedArea] === stage) return true;
+      const normalizedArea = normalizeAreaId(area, "");
+      const normalizedStage = normalizeStageId(normalizedArea, stage);
+      if (!isValidStageContext(normalizedArea, normalizedStage)) return false;
+      if (state.activeStageByArea[normalizedArea] === normalizedStage) return true;
 
-      state.activeStageByArea[normalizedArea] = stage;
+      state.activeStageByArea[normalizedArea] = normalizedStage;
+      window.RobliDocument?.setContext?.(normalizedArea, normalizedStage);
       const payload = {
         area: normalizedArea,
-        stage,
-        contextId: this.getStageContext(normalizedArea, stage),
+        stage: normalizedStage,
+        contextId: this.getStageContext(normalizedArea, normalizedStage),
       };
       this.emit("stage:changed", payload);
       if (state.activeArea === normalizedArea) this.emit("ui:update");
@@ -1331,9 +1864,11 @@
     setToolSelection(area, stage, role, toolId) {
       if (role !== "primary" && role !== "secondary") return false;
       if (typeof toolId !== "string" || !toolId) return false;
-      if (!isValidStageContext(area, stage)) return false;
+      const normArea = normalizeAreaId(area, "");
+      const normStage = normalizeStageId(normArea, stage);
+      if (!isValidStageContext(normArea, normStage)) return false;
 
-      const context = this.getToolContext(area, stage);
+      const context = this.getToolContext(normArea, normStage);
       const previousToolId = context[role === "primary" ? "primaryToolId" : "secondaryToolId"];
       context[role === "primary" ? "primaryToolId" : "secondaryToolId"] = toolId;
       if (role === "primary") {
@@ -1341,48 +1876,54 @@
         context.expandedSliderId = null;
       } else if (previousToolId !== toolId && context.expandedSliderId !== null) {
         context.expandedSliderId = null;
-        this.emit("slider:expanded", { area: normalizeAreaId(area, state.activeArea), stage, sliderId: null });
+        this.emit("slider:expanded", { area: normArea, stage: normStage, sliderId: null });
       }
-      this.emit("tool:changed", { area, stage, role, toolId });
+      this.emit("tool:changed", { area: normArea, stage: normStage, role, toolId });
       return true;
     },
 
     setExpandedSlider(area, stage, sliderId) {
-      if (!isValidStageContext(area, stage)) return false;
+      const normArea = normalizeAreaId(area, "");
+      const normStage = normalizeStageId(normArea, stage);
+      if (!isValidStageContext(normArea, normStage)) return false;
       if (sliderId !== null && (typeof sliderId !== "string" || !sliderId)) return false;
 
-      const context = this.getToolContext(area, stage);
+      const context = this.getToolContext(normArea, normStage);
       context.expandedSliderId = context.expandedSliderId === sliderId ? null : sliderId;
       this.emit("slider:expanded", {
-        area,
-        stage,
+        area: normArea,
+        stage: normStage,
         sliderId: context.expandedSliderId,
       });
       return true;
     },
 
     setSliderValue(area, stage, sliderId, value) {
-      if (!isValidStageContext(area, stage)) return false;
+      const normArea = normalizeAreaId(area, "");
+      const normStage = normalizeStageId(normArea, stage);
+      if (!isValidStageContext(normArea, normStage)) return false;
       if (typeof sliderId !== "string" || !sliderId || !Number.isFinite(value)) return false;
 
-      this.getToolContext(area, stage).sliderValues[sliderId] = value;
-      this.emit("slider:changed", { area, stage, sliderId, value });
+      this.getToolContext(normArea, normStage).sliderValues[sliderId] = value;
+      this.emit("slider:changed", { area: normArea, stage: normStage, sliderId, value });
       return true;
     },
 
     setStageLayout(area, stage, layout) {
-      if (!isValidStageContext(area, stage) || !layout || typeof layout !== "object" || Array.isArray(layout)) {
+      const normArea = normalizeAreaId(area, "");
+      const normStage = normalizeStageId(normArea, stage);
+      if (!isValidStageContext(normArea, normStage) || !layout || typeof layout !== "object" || Array.isArray(layout)) {
         return false;
       }
 
-      const contextId = this.getStageContext(area, stage);
+      const contextId = this.getStageContext(normArea, normStage);
       state.layoutContextByStage[contextId] = {
         ...state.layoutContextByStage[contextId],
         ...layout,
       };
       this.emit("layout:changed", {
-        area,
-        stage,
+        area: normArea,
+        stage: normStage,
         contextId,
         layout: state.layoutContextByStage[contextId],
       });
@@ -1444,7 +1985,9 @@
 
     invalidateAll() {
       this.walkLayers((n) => {
-        n.dirty = true;
+        if (!n.area || n.area === state.activeArea) {
+          n.dirty = true;
+        }
       });
       this.emit("render:request");
     },
@@ -1506,9 +2049,6 @@
       const targetLayerId = entry.layerId || DEFAULT_LAYER_BY_AREA[area] || state.selectedLayerId;
       const layer = this.findLayer(targetLayerId);
       const params = entry.params && typeof entry.params === "object" ? entry.params : {};
-      const documentEdit = layer
-        ? window.RobliDocument?.beginLayerMutation(layer.id, `Histórico · ${entry.label || "Parâmetros"}`)
-        : null;
 
       if (layer) {
         state.selectedLayerId = layer.id;
@@ -1519,43 +2059,31 @@
         layer.isolated = Boolean(entry.isolated);
         if (entry.plane) layer.plane = entry.plane;
 
-        if (area === "vector" && Array.isArray(layer.payload?.paths)) {
-          layer.payload.paths.forEach((p) => {
+        if (area === "vector" && Array.isArray(vectorShared.paths)) {
+          vectorShared.paths.forEach((p) => {
             if (typeof params.strokeWidth === "number") p.strokeWidth = params.strokeWidth;
             if (typeof params.stroke === "string") p.stroke = params.stroke;
             if (typeof params.fill === "string") p.fill = params.fill;
           });
-        } else if (area === "pixel" && layer.payload) {
+        } else if (area === "pixel") {
           if (typeof params.cellSize === "number" && params.cellSize > 0) {
-            layer.payload.cellSize = params.cellSize;
+            pixelShared.cellSize = params.cellSize;
           }
-        } else if (area === "video" && layer.payload) {
+        } else if (area === "video") {
           if (typeof params.fps === "number" && params.fps > 0) {
-            layer.payload.fps = params.fps;
-            state.timeline.fps = params.fps;
+            videoShared.fps = params.fps;
           }
           if (typeof params.duration === "number" && params.duration > 0) {
-            layer.payload.duration = params.duration;
+            videoShared.duration = params.duration;
           }
-        } else if (area === "3d" && layer.payload) {
-          if (layer.payload.dimensions) {
-            if (typeof params.w === "number") layer.payload.dimensions.w = params.w;
-            if (typeof params.h === "number") layer.payload.dimensions.h = params.h;
-            if (typeof params.d === "number") layer.payload.dimensions.d = params.d;
-          }
-          if (typeof params.color === "string") layer.payload.color = params.color;
+        } else if (area === "3d") {
+          if (typeof params.w === "number") threeDShared.dimensions.w = params.w;
+          if (typeof params.h === "number") threeDShared.dimensions.h = params.h;
+          if (typeof params.d === "number") threeDShared.dimensions.d = params.d;
+          if (typeof params.color === "string" && layer.payload) layer.payload.color = params.color;
         }
 
         layer.dirty = true;
-      }
-
-      if (documentEdit) {
-        const operation = window.RobliDocument.commitLayerMutation(documentEdit, {
-          area,
-          stage: entry.stage,
-          params,
-        });
-        if (operation) entry.operationId = operation.id;
       }
 
       if (typeof params.scale === "number" && state.measuresByArea[area]) {
@@ -1576,7 +2104,7 @@
         mod.onHistoryEdit(entry, layer);
       }
 
-      this.invalidateAll();
+      this.invalidateNode(targetLayerId);
       this.emit("history:applied", entry);
       this.emit("ui:update");
       this.emit("render:request");
@@ -1603,11 +2131,14 @@
       state.selectedLayerIds = state.selectedLayerId ? [state.selectedLayerId] : [];
       state.globalSelectionMode = "object";
 
-      this.invalidateAll();
+      const activeStage = state.activeStageByArea[normalized] || DEFAULT_STAGE_BY_AREA[normalized];
+      window.RobliDocument?.setContext?.(normalized, activeStage);
+
+      this.invalidateNode(state.selectedLayerId);
       this.emit("stage:changed", {
         area: normalized,
-        stage: state.activeStageByArea[normalized],
-        contextId: this.getStageContext(normalized),
+        stage: activeStage,
+        contextId: this.getStageContext(normalized, activeStage),
       });
       this.emit("area:changed", normalized);
       this.emit("persona:change", normalized);
@@ -1629,112 +2160,10 @@
       this.emit("ui:update");
       this.emit("render:request");
     },
-
-    bindTextureTo3D(sourceId, target3DId = "l-param-base") {
-      const target = this.findLayer(target3DId);
-      const source = this.findLayer(sourceId);
-      if (!target || !source) return;
-      target.payload.textureLayerId = source.id;
-      target.meta = `Textura: ${source.name}`;
-      this.recordHistory("3d", `Textura 3D: ${source.name} → ${target.name}`, {
-        layerId: target.id,
-      });
-      this.emit("render:request");
-    },
-
-    convertNode(id, targetArea) {
-      const node = this.findLayer(id);
-      if (!node) return;
-
-      if (node.area === "vector" && targetArea === "3d") {
-        const grp3d = this.findLayer("grp-3d");
-        const new3D = hydrateSceneNode({
-          id: `3d-ext-${Date.now().toString(36)}`,
-          name: `Extrusão · ${node.name}`,
-          meta: "Extrudado do Vetor",
-          kind: "item",
-          area: "3d",
-          visible: true,
-          swatch: "linear-gradient(135deg,#38bdf8,#f59e0b)",
-          payload: {
-            shape: "extruded",
-            dimensions: { w: 3.2, h: 1.4, d: 2.4 },
-            textureLayerId: node.id,
-          },
-        });
-        grp3d.children.unshift(new3D);
-        grp3d.meta = `${grp3d.children.length} Layers`;
-        this.recordHistory("3d", `Extrusão 2D→3D: ${node.name}`, {
-          layerId: new3D.id,
-          params: { w: 3.2, h: 1.4, d: 2.4 },
-        });
-        this.setActiveArea("3d");
-        state.selectedLayerId = new3D.id;
-        state.selectedLayerIds = [new3D.id];
-      } else if (node.area === "3d" && targetArea === "vector") {
-        const grp2d = this.findLayer("grp-2d");
-        const newVec = hydrateSceneNode({
-          id: `vec-proj-${Date.now().toString(36)}`,
-          name: `Projeção · ${node.name}`,
-          meta: "Vetor extraído do 3D",
-          kind: "item",
-          area: "vector",
-          visible: true,
-          swatch: "linear-gradient(135deg,#f59e0b,#38bdf8)",
-        });
-        grp2d.children.unshift(newVec);
-        grp2d.meta = `${grp2d.children.length} Layers`;
-        this.recordHistory("vector", `Projeção 3D→Vetor: ${node.name}`, {
-          layerId: newVec.id,
-          params: { strokeWidth: 3, scale: 100 },
-        });
-        this.setActiveArea("vector");
-        state.selectedLayerId = newVec.id;
-        state.selectedLayerIds = [newVec.id];
-      } else if (node.area === "vector" && targetArea === "pixel") {
-        const subPixel = hydrateSceneNode({
-          id: `sub-px-${Date.now().toString(36)}`,
-          name: `Pintura Pixel (${node.name})`,
-          meta: "Subcamada Raster",
-          kind: "item",
-          area: "pixel",
-          visible: true,
-          swatch: "linear-gradient(135deg,#22c55e,#38bdf8)",
-        });
-        node.sublayers = node.sublayers || [];
-        node.sublayers.unshift(subPixel);
-        node.dirty = true;
-        this.recordHistory("pixel", `Subcamada Pixel em ${node.name}`, {
-          layerId: subPixel.id,
-          params: { cellSize: 16, scale: 100 },
-        });
-        this.emit("render:request");
-      } else if (node.area === "pixel" && targetArea === "vector") {
-        const grp2d = this.findLayer("grp-2d");
-        const vectorized = hydrateSceneNode({
-          id: `vec-trace-${Date.now().toString(36)}`,
-          name: `Traçado · ${node.name}`,
-          meta: "Vetorizado de Pixel",
-          kind: "item",
-          area: "vector",
-          visible: true,
-          swatch: "linear-gradient(135deg,#22c55e,#818cf8)",
-        });
-        grp2d.children.unshift(vectorized);
-        grp2d.meta = `${grp2d.children.length} Layers`;
-        this.recordHistory("vector", `Vetorizado Pixel→Vetor: ${node.name}`, {
-          layerId: vectorized.id,
-          params: { strokeWidth: 3, scale: 100 },
-        });
-        this.setActiveArea("vector");
-        state.selectedLayerId = vectorized.id;
-        state.selectedLayerIds = [vectorized.id];
-      }
-    },
   };
 
   /* ========================================================================
-     REGISTRO AUTÔNOMO DE FERRAMENTAS (SEM PRECISAR MEXER NESTE ARQUIVO)
+     6. REGISTRO AUTÔNOMO DE FERRAMENTAS (PLUG-IN SYSTEM)
      ======================================================================== */
   const REGISTRY_BY_AREA = {
     vector: "RoblesVectorTools",
@@ -1749,9 +2178,14 @@
     const regKey = REGISTRY_BY_AREA[targetArea] || "RoblesVectorTools";
     window[regKey] = Array.isArray(window[regKey]) ? window[regKey] : [];
 
+    const normalizedSubmodes = Array.isArray(toolDef.submodes)
+      ? toolDef.submodes.map((s) => normalizeStageId(targetArea, s))
+      : undefined;
+
     const normalizedDef = {
       ...toolDef,
       area: targetArea,
+      ...(normalizedSubmodes ? { submodes: normalizedSubmodes } : {}),
       variants:
         Array.isArray(toolDef.variants) && toolDef.variants.length
           ? toolDef.variants
@@ -1805,16 +2239,20 @@
     }
   }
 
-  /* --- Host Vetorial --- */
+  /* ========================================================================
+     7. HOST VETORIAL (PADRÃO · TIPOGRAFIA · LAYOUT EM TEMPO REAL)
+     ======================================================================== */
   function vWs() {
     return vectorWorkspaces[vectorState.submode];
   }
 
   function getVectorFamilies() {
     const registered = Array.isArray(window.RoblesVectorTools) ? window.RoblesVectorTools : [];
-    const filtered = registered.filter(
-      (t) => t && (!t.submodes || t.submodes.includes(vectorState.submode))
-    );
+    const filtered = registered.filter((t) => {
+      if (!t) return false;
+      if (!t.submodes) return true;
+      return t.submodes.map((s) => normalizeStageId("vector", s)).includes(vectorState.submode);
+    });
 
     filtered.forEach((fam) => {
       if (!fam.id || initializedVectorTools.has(fam.id)) return;
@@ -1841,7 +2279,7 @@
   }
 
   function vectorSnapshot() {
-    vectorState.undoStack.push(JSON.stringify(vWs().paths));
+    vectorState.undoStack.push(JSON.stringify(vectorShared.paths));
     if (vectorState.undoStack.length > 40) vectorState.undoStack.shift();
     vectorState.redoStack = [];
   }
@@ -1866,7 +2304,7 @@
   }
 
   function hitTestVectorPath(x, y) {
-    const list = vWs().paths;
+    const list = vectorShared.paths;
     for (let i = list.length - 1; i >= 0; i--) {
       const b = getVectorPathBounds(list[i]);
       if (x >= b.minX - 12 && x <= b.maxX + 12 && y >= b.minY - 12 && y <= b.maxY + 12) return i;
@@ -1914,10 +2352,11 @@
       ctx2d,
       state: vectorState,
       ws: vWs(),
+      shared: vectorShared,
       workspaces: vectorWorkspaces,
       glyphs: VECTOR_GLYPHS,
       toolId: variant?.id || null,
-      getSelectedPath: () => vWs().paths[vWs().selectedIndex] || null,
+      getSelectedPath: () => vectorShared.paths[vectorShared.selectedIndex] || null,
       snapshot: vectorSnapshot,
       sync: syncVector,
       renderBars: () => renderAreaBars("vector"),
@@ -1940,21 +2379,22 @@
   }
 
   function setVectorSubmode(submodeId) {
-    if (!vectorWorkspaces[submodeId]) return;
+    const normStage = normalizeStageId("vector", submodeId);
+    if (!vectorWorkspaces[normStage]) return;
     resetAllPopovers();
-    vectorState.submode = submodeId;
-    RoblesCore.setActiveStage("vector", submodeId);
+    vectorState.submode = normStage;
+    RoblesCore.setActiveStage("vector", normStage);
 
     const fam = getActiveVectorFamily();
     const variant = fam && getActiveVectorVariant(fam);
     if (fam) {
       vWs().activeFamilyId = fam.id;
-      RoblesCore.setToolSelection("vector", submodeId, "primary", fam.id);
-      if (variant) RoblesCore.setToolSelection("vector", submodeId, "secondary", variant.id);
+      RoblesCore.setToolSelection("vector", normStage, "primary", fam.id);
+      if (variant) RoblesCore.setToolSelection("vector", normStage, "secondary", variant.id);
       fam.onSelectFamily?.(createVectorContext());
     }
 
-    if (submodeId === "layout") {
+    if (normStage === "layout") {
       const savedLayout = RoblesCore.getStageLayout("vector", "layout");
       if (savedLayout?.page) {
         vectorWorkspaces.layout.page = { gutter: 12, ...vectorWorkspaces.layout.page, ...savedLayout.page };
@@ -1963,8 +2403,8 @@
       }
     }
 
-    const meta = VECTOR_SUBMODES.find((m) => m.id === submodeId);
-    RoblesCore.recordHistory("vector", meta ? meta.label : submodeId);
+    const meta = VECTOR_SUBMODES.find((m) => m.id === normStage);
+    RoblesCore.recordHistory("vector", meta ? meta.label : normStage);
     renderAreaBars("vector");
     syncVector();
   }
@@ -1997,24 +2437,25 @@
   function setGenericSubmode(areaId, stageId) {
     const cfg = getAreaConfig(areaId);
     if (cfg.area === "vector") return setVectorSubmode(stageId);
-    if (!cfg.submodes.some((s) => s.id === stageId)) return;
+    const normStage = normalizeStageId(cfg.area, stageId);
+    if (!cfg.submodes.some((s) => s.id === normStage)) return;
 
     resetAllPopovers();
-    cfg.toolState[cfg.submodeProp] = stageId;
-    cfg.activeStage = stageId;
-    RoblesCore.setActiveStage(cfg.area, stageId);
+    cfg.toolState[cfg.submodeProp] = normStage;
+    cfg.activeStage = normStage;
+    RoblesCore.setActiveStage(cfg.area, normStage);
 
     const fam = getActiveGenericFamily(cfg);
     const variant = fam && getActiveGenericVariant(cfg, fam);
     if (fam) {
       getGenericWorkspace(cfg).activeFamilyId = fam.id;
-      RoblesCore.setToolSelection(cfg.area, stageId, "primary", fam.id);
-      if (variant) RoblesCore.setToolSelection(cfg.area, stageId, "secondary", variant.id);
+      RoblesCore.setToolSelection(cfg.area, normStage, "primary", fam.id);
+      if (variant) RoblesCore.setToolSelection(cfg.area, normStage, "secondary", variant.id);
       fam.onSelectFamily?.(createGenericAreaContext(cfg));
     }
 
-    const meta = cfg.submodes.find((m) => m.id === stageId);
-    RoblesCore.recordHistory(cfg.area, meta ? meta.label : stageId, { layerId: cfg.layerId });
+    const meta = cfg.submodes.find((m) => m.id === normStage);
+    RoblesCore.recordHistory(cfg.area, meta ? meta.label : normStage, { layerId: cfg.layerId });
     renderAreaBars(cfg.area);
     RoblesCore.invalidateNode(cfg.layerId);
     RoblesCore.emit("render:request");
@@ -2220,6 +2661,9 @@
     }
   }
 
+  /* ========================================================================
+     8. RENDERIZAÇÃO VETORIAL COMPARTILHADA ENTRE OS 3 ESTÁGIOS DO VETOR
+     ======================================================================== */
   function traceVectorPath(ctx, points, closed = false, radius = 0) {
     if (!points || points.length < 2) return;
 
@@ -2375,79 +2819,275 @@
     }
   }
 
-  function renderVectorScene(ctx) {
-    renderVectorBackdrop(ctx);
-    vWs().paths.forEach((path, idx) => {
-      const isSel = idx === vWs().selectedIndex || vectorState.globalSelectedIndices.includes(idx);
-      const b = getVectorPathBounds(path);
-      ctx.save();
-      ctx.globalAlpha = path.opacity ?? 1;
+  function renderVectorItem(ctx, path, isSel = false) {
+    const b = getVectorPathBounds(path);
+    ctx.save();
+    ctx.globalAlpha = path.opacity ?? 1;
 
-      if (path.type === "imageFrame") {
-        if (path.imgEl) ctx.drawImage(path.imgEl, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
-        else {
-          ctx.fillStyle = path.fill || "rgba(132, 152, 126, 0.16)";
-          ctx.strokeStyle = path.stroke || "#3d2d2d";
-          ctx.lineWidth = 1.4;
-          ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
-          ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
-        }
-      } else if (path.type === "textFrame") {
-        ctx.fillStyle = path.fill || "rgba(255,255,255,0.6)";
+    if (path.type === "imageFrame") {
+      if (path.imgEl) ctx.drawImage(path.imgEl, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+      else {
+        ctx.fillStyle = path.fill || "rgba(132, 152, 126, 0.16)";
         ctx.strokeStyle = path.stroke || "#3d2d2d";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
         ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
-        ctx.fillStyle = "#3d2d2d";
-        ctx.font = "700 11px system-ui, sans-serif";
-        ctx.fillText(path.title || "QUADRO DE TEXTO", b.minX + 8, b.minY + 18);
-      } else if (path.type === "text") {
-        ctx.font = `700 ${path.fontSize || 20}px system-ui, sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = path.fill || vectorState.activeStroke;
-        ctx.fillText(path.text || "TEXTO", path.x, path.y);
+      }
+    } else if (path.type === "textFrame") {
+      ctx.fillStyle = path.fill || "rgba(255,255,255,0.6)";
+      ctx.strokeStyle = path.stroke || "#3d2d2d";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+      ctx.strokeRect(b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
+      ctx.fillStyle = "#3d2d2d";
+      ctx.font = "700 11px system-ui, sans-serif";
+      ctx.fillText(path.title || "QUADRO DE TEXTO", b.minX + 8, b.minY + 18);
+    } else if (path.type === "text") {
+      ctx.font = `700 ${path.fontSize || 20}px system-ui, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = path.fill || vectorState.activeStroke;
+      ctx.fillText(path.text || "TEXTO", path.x, path.y);
+    } else {
+      traceVectorPath(ctx, path.points, Boolean(path.closed), path.cornerRadius || 0);
+      const lineWidth = path.strokeWidth ?? vectorState.activeStrokeWidth;
+      const applyStroke = () => {
+        if (lineWidth <= 0) return;
+        ctx.strokeStyle = path.stroke || vectorState.activeStroke;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = path.lineCap || "round";
+        ctx.lineJoin = path.lineJoin || vectorState.activeLineJoin || "round";
+        ctx.setLineDash(path.dash || []);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      };
+      if (path.strokeBehind && path.closed) {
+        applyStroke();
+        ctx.fillStyle = path.fill || vectorState.activeFill;
+        ctx.fill();
       } else {
-        traceVectorPath(ctx, path.points, Boolean(path.closed), path.cornerRadius || 0);
-        const lineWidth = path.strokeWidth ?? vectorState.activeStrokeWidth;
-        const applyStroke = () => {
-          if (lineWidth <= 0) return;
-          ctx.strokeStyle = path.stroke || vectorState.activeStroke;
-          ctx.lineWidth = lineWidth;
-          ctx.lineCap = path.lineCap || "round";
-          ctx.lineJoin = path.lineJoin || vectorState.activeLineJoin || "round";
-          ctx.setLineDash(path.dash || []);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        };
-        if (path.strokeBehind && path.closed) {
-          applyStroke();
+        if (path.closed) {
           ctx.fillStyle = path.fill || vectorState.activeFill;
           ctx.fill();
-        } else {
-          if (path.closed) {
-            ctx.fillStyle = path.fill || vectorState.activeFill;
-            ctx.fill();
-          }
-          applyStroke();
         }
+        applyStroke();
       }
+    }
 
-      ctx.globalAlpha = 1;
-      if (isSel) {
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 1.2;
-        ctx.strokeRect(b.minX - 5, b.minY - 5, b.maxX - b.minX + 10, b.maxY - b.minY + 10);
-        ctx.setLineDash([]);
-      }
-      ctx.restore();
+    ctx.globalAlpha = 1;
+    if (isSel) {
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(b.minX - 5, b.minY - 5, b.maxX - b.minX + 10, b.maxY - b.minY + 10);
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  function renderVectorScene(ctx) {
+    renderVectorBackdrop(ctx);
+
+    if (vectorState.submode === "layout") {
+      vectorShared.layoutFrames.forEach((frame) => renderVectorItem(ctx, frame, false));
+    }
+    if (vectorState.submode === "typography") {
+      vectorShared.glyphPaths.forEach((gp) => renderVectorItem(ctx, gp, false));
+    }
+    vectorShared.paths.forEach((path, idx) => {
+      const isSel = idx === vectorShared.selectedIndex || vectorState.globalSelectedIndices.includes(idx);
+      renderVectorItem(ctx, path, isSel);
     });
 
     const toolCtx = createVectorContext();
     const activeFam = getActiveVectorFamily();
     activeFam?.render?.(ctx, toolCtx);
     activeFam?.renderOverlay?.(ctx, toolCtx);
+  }
+
+  /* ========================================================================
+     8B. RENDERIZADOR VISUAL DE ATIVOS RECEBIDOS PARA PIXEL, VÍDEO E 3D
+     ======================================================================== */
+  const previewImageCache = new Map();
+
+  function getCachedPreviewImage(dataUrl) {
+    if (!dataUrl || typeof dataUrl !== "string") return null;
+    if (previewImageCache.has(dataUrl)) {
+      const entry = previewImageCache.get(dataUrl);
+      return entry.loaded ? entry.img : null;
+    }
+    const img = new Image();
+    const record = { img, loaded: false };
+    img.onload = () => {
+      record.loaded = true;
+      RoblesCore.emit("render:request");
+    };
+    img.src = dataUrl;
+    previewImageCache.set(dataUrl, record);
+    return null;
+  }
+
+  function drawPayloadSnapshot(ctx, data, previewDataUrl) {
+    const img = getCachedPreviewImage(previewDataUrl);
+    if (img) {
+      ctx.drawImage(img, -140, -140, 280, 280);
+      return true;
+    }
+    if (!data || typeof data !== "object") return false;
+
+    if (Array.isArray(data.paths) && data.paths.length) {
+      data.paths.forEach((p) => renderVectorItem(ctx, p, false));
+      return true;
+    }
+
+    if (Array.isArray(data.layersRGBA) && data.layersRGBA.length) {
+      let drew = false;
+      data.layersRGBA.forEach((lyr) => {
+        if (lyr.visible === false) return;
+        const lyrImg = getCachedPreviewImage(lyr.previewDataUrl);
+        if (lyrImg) {
+          ctx.drawImage(lyrImg, -140, -140, 280, 280);
+          drew = true;
+        }
+        if (Array.isArray(lyr.strokes) && lyr.strokes.length) {
+          const cs = data.cellSize || pixelShared.cellSize || 16;
+          lyr.strokes.forEach((st) => {
+            ctx.fillStyle = st.color || "#22c55e";
+            ctx.fillRect(st.x || 0, st.y || 0, st.size || cs, st.size || cs);
+          });
+          drew = true;
+        }
+      });
+      if (drew) return true;
+    }
+
+    if (data.dimensions || data.shape) {
+      const dims = data.dimensions || { w: 4, h: 2.2, d: 3 };
+      const bw = Math.min(220, Math.max(60, (dims.w || 4) * 34));
+      const bh = Math.min(180, Math.max(50, (dims.h || 2.2) * 34));
+      ctx.save();
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillStyle = "rgba(245, 158, 11, 0.16)";
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.restore();
+      return true;
+    }
+
+    return false;
+  }
+
+  function renderImportedAssetsFallback(ctx, areaId, activeStage) {
+    if (!ctx) return;
+
+    if (areaId === "pixel") {
+      pixelShared.layersRGBA.forEach((lyr, idx) => {
+        if (lyr.visible === false) return;
+        if (!lyr.importedAsset && !lyr.previewDataUrl && idx === 0 && !lyr.strokes?.length) return;
+        ctx.save();
+        ctx.globalAlpha = lyr.opacity ?? 1;
+        const drew = drawPayloadSnapshot(ctx, lyr.importedAsset, lyr.previewDataUrl);
+        if (!drew && lyr.importedAsset) {
+          ctx.strokeStyle = "#22c55e";
+          ctx.fillStyle = "rgba(34, 197, 94, 0.12)";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(-130, -90, 260, 180);
+          ctx.strokeRect(-130, -90, 260, 180);
+        }
+        ctx.strokeStyle = "rgba(34, 197, 94, 0.7)";
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(-145, -145, 290, 290);
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#3d2d2d";
+        ctx.font = "700 10px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`PIXEL · ${lyr.name || "Camada Importada"} (${activeStage})`, -140, -152);
+        ctx.restore();
+      });
+      return;
+    }
+
+    if (areaId === "video") {
+      const list = activeStage === "audio" ? videoShared.audioTracks : videoShared.clips;
+      if (!list.length) return;
+      ctx.save();
+      ctx.strokeStyle = "rgba(61, 45, 45, 0.45)";
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(-160, -100, 320, 180);
+
+      const latest = list[list.length - 1];
+      if (activeStage !== "audio") {
+        drawPayloadSnapshot(ctx, latest.data, latest.previewDataUrl);
+      }
+
+      // Barra de timeline na base do visor de vídeo
+      ctx.fillStyle = "rgba(61, 45, 45, 0.9)";
+      ctx.fillRect(-160, 92, 320, 44);
+      list.forEach((clip, idx) => {
+        const y = 98 + (idx % 2) * 18;
+        ctx.fillStyle = activeStage === "audio" ? "#22c55e" : "#f59e0b";
+        ctx.fillRect(-152 + idx * 18, y, 140, 13);
+        ctx.fillStyle = "#1c1917";
+        ctx.font = "700 9px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(String(clip.name || "Clipe").slice(0, 22), -148 + idx * 18, y + 10);
+      });
+
+      ctx.fillStyle = "#3d2d2d";
+      ctx.font = "700 10px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`VÍDEO · ${latest.name} (${activeStage})`, -160, -108);
+      ctx.restore();
+      return;
+    }
+
+    if (areaId === "3d") {
+      const importedMods = threeDShared.modifiers.filter((m) => m.type === "importedProfile");
+      if (!importedMods.length) return;
+      const latest = importedMods[importedMods.length - 1];
+      const dims = threeDShared.dimensions || { w: 4, h: 2.2, d: 3 };
+      const bw = Math.min(220, Math.max(70, (dims.w || 4) * 36));
+      const bh = Math.min(170, Math.max(55, (dims.h || 2.2) * 36));
+      const depth = Math.min(70, Math.max(20, (dims.d || 3) * 12));
+
+      ctx.save();
+      // Projeção isométrica da caixa 3D + perfil importado
+      ctx.strokeStyle = "#f59e0b";
+      ctx.fillStyle = "rgba(245, 158, 11, 0.14)";
+      ctx.lineWidth = 1.5;
+
+      // Face traseira
+      ctx.strokeRect(-bw / 2 + depth, -bh / 2 - depth, bw, bh);
+      // Face frontal
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+      // Arestas conectando frente e fundo
+      [
+        [-bw / 2, -bh / 2],
+        [bw / 2, -bh / 2],
+        [bw / 2, bh / 2],
+        [-bw / 2, bh / 2],
+      ].forEach(([cx, cy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + depth, cy - depth);
+        ctx.stroke();
+      });
+
+      // Desenha o perfil/curva recebida dentro da malha 3D
+      ctx.save();
+      ctx.scale(0.65, 0.65);
+      drawPayloadSnapshot(ctx, latest.data, latest.previewDataUrl);
+      ctx.restore();
+
+      ctx.fillStyle = "#3d2d2d";
+      ctx.font = "700 10px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`3D · ${latest.name} (${activeStage})`, -bw / 2, -bh / 2 - depth - 8);
+      ctx.restore();
+    }
   }
 
   function cloneVectorItems(sources, offset = 0) {
@@ -2471,49 +3111,52 @@
 
   const vectorHostApi = {
     onCommand(cmd, payload = {}) {
-      const indices = (vectorState.globalSelectedIndices.length ? vectorState.globalSelectedIndices : [vWs().selectedIndex])
-        .filter((i) => Number.isInteger(i) && vWs().paths[i]);
+      const indices = (vectorState.globalSelectedIndices.length ? vectorState.globalSelectedIndices : [vectorShared.selectedIndex])
+        .filter((i) => Number.isInteger(i) && vectorShared.paths[i]);
       if (cmd === "undo" && vectorState.undoStack.length) {
-        vectorState.redoStack.push(JSON.stringify(vWs().paths));
-        vWs().paths = JSON.parse(vectorState.undoStack.pop());
+        vectorState.redoStack.push(JSON.stringify(vectorShared.paths));
+        vectorShared.paths = JSON.parse(vectorState.undoStack.pop());
       } else if (cmd === "redo" && vectorState.redoStack.length) {
-        vectorState.undoStack.push(JSON.stringify(vWs().paths));
-        vWs().paths = JSON.parse(vectorState.redoStack.pop());
+        vectorState.undoStack.push(JSON.stringify(vectorShared.paths));
+        vectorShared.paths = JSON.parse(vectorState.redoStack.pop());
       } else if (cmd === "copy" && indices.length) {
-        vectorClipboard = cloneVectorItems(indices.map((i) => vWs().paths[i]));
+        vectorClipboard = cloneVectorItems(indices.map((i) => vectorShared.paths[i]));
       } else if (cmd === "paste" && Array.isArray(vectorClipboard) && vectorClipboard.length) {
         vectorSnapshot();
         const pasted = cloneVectorItems(vectorClipboard, Number(payload.offset) || 24);
-        vWs().paths.push(...pasted);
-        vWs().selectedIndex = vWs().paths.length - 1;
+        vectorShared.paths.push(...pasted);
+        vectorShared.selectedIndex = vectorShared.paths.length - 1;
       } else if (cmd === "duplicate" && indices.length) {
         vectorSnapshot();
-        const dupes = cloneVectorItems(indices.map((i) => vWs().paths[i]), 20);
-        vWs().paths.push(...dupes);
-        vWs().selectedIndex = vWs().paths.length - 1;
+        const dupes = cloneVectorItems(indices.map((i) => vectorShared.paths[i]), 20);
+        vectorShared.paths.push(...dupes);
+        vectorShared.selectedIndex = vectorShared.paths.length - 1;
       }
       syncVector();
     },
     onGlobalSelection(mode, color) {
-      const paths = vWs().paths;
-      const matching = paths.map((p, idx) => ({ p, idx })).filter(({ p, idx }) => {
-        if (mode === "object") return idx === vWs().selectedIndex;
-        if (mode === "locked") return p.locked === true;
-        if (p.locked === true) return false;
-        if (mode === "color" && color) {
-          return [p.fill, p.stroke].some((v) => typeof v === "string" && v.toLowerCase() === String(color).toLowerCase());
-        }
-        if (mode === "text") return p.type === "text";
-        if (mode === "shapes") return p.type !== "text";
-        return mode === "all" || mode === "unlocked";
-      }).map(({ idx }) => idx);
+      const paths = vectorShared.paths;
+      const matching = paths
+        .map((p, idx) => ({ p, idx }))
+        .filter(({ p, idx }) => {
+          if (mode === "object") return idx === vectorShared.selectedIndex;
+          if (mode === "locked") return p.locked === true;
+          if (p.locked === true) return false;
+          if (mode === "color" && color) {
+            return [p.fill, p.stroke].some((v) => typeof v === "string" && v.toLowerCase() === String(color).toLowerCase());
+          }
+          if (mode === "text") return p.type === "text";
+          if (mode === "shapes") return p.type !== "text";
+          return mode === "all" || mode === "unlocked";
+        })
+        .map(({ idx }) => idx);
       vectorState.globalSelectedIndices = matching;
-      if (matching.length) vWs().selectedIndex = matching[matching.length - 1];
+      if (matching.length) vectorShared.selectedIndex = matching[matching.length - 1];
       return matching.length > 0;
     },
     onGlobalToolStyleChange(property, value, ctx = {}) {
-      const idx = vWs().selectedIndex;
-      const p = vWs().paths[idx];
+      const idx = vectorShared.selectedIndex;
+      const p = vectorShared.paths[idx];
       if (!p) return false;
       if (property === "strokeWidth") p.strokeWidth = value;
       else if (property === "strokeStyle") p.dash = value === "dash" ? [6, 4] : value === "dot" ? [1.5, 4.5] : [];
@@ -2552,6 +3195,7 @@
     return {
       render(ctx) {
         const cfg = getAreaConfig(areaId);
+        renderImportedAssetsFallback(ctx, areaId, cfg.activeStage);
         const toolCtx = createGenericAreaContext(cfg);
         const activeFam = getActiveGenericFamily(cfg);
         activeFam?.render?.(ctx, toolCtx);
@@ -2606,18 +3250,19 @@
   });
 
   RoblesCore.on("stage:changed", ({ area, stage }) => {
-    if (area === "vector" && vectorWorkspaces[stage]) {
+    const normStage = normalizeStageId(area, stage);
+    if (area === "vector" && vectorWorkspaces[normStage]) {
       resetAllPopovers();
-      vectorState.submode = stage;
-    } else if (area === "pixel" && pixelWorkspaces[stage]) {
+      vectorState.submode = normStage;
+    } else if (area === "pixel" && pixelWorkspaces[normStage]) {
       resetAllPopovers();
-      pixelState.submode = stage;
-    } else if (area === "video" && videoWorkspaces[stage]) {
+      pixelState.submode = normStage;
+    } else if (area === "video" && videoWorkspaces[normStage]) {
       resetAllPopovers();
-      videoState.submode = stage;
-    } else if (area === "3d" && threeDWorkspaces[stage]) {
+      videoState.submode = normStage;
+    } else if (area === "3d" && threeDWorkspaces[normStage]) {
       resetAllPopovers();
-      threeDState.submode = stage;
+      threeDState.submode = normStage;
     }
     if (area === state.activeArea) renderAreaBars(area);
   });

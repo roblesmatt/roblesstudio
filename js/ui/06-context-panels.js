@@ -5,7 +5,7 @@
   // Catálogo individual por contexto: "area:submode"
   const CONTEXT_DATA = {
     "vector:normal": {
-      title: "Vetor · Normal",
+      title: "Vetor · Padrão",
       extras: [
         {
           id: "vec-norm-align-center",
@@ -13,15 +13,6 @@
           name: "Centralizar na Prancheta",
           desc: "Alinha seleção ao centro da prancheta ativa",
           action: () => Core.dispatchCommand("snap"),
-        },
-        {
-          id: "vec-norm-to-3d",
-          group: "Portas & Utilitários",
-          name: "Enviar Seleção para 3D",
-          desc: "Gera extrusão paramétrica a partir do vetor",
-          action: () => {
-            if (Core.state.selectedLayerId) Core.convertNode(Core.state.selectedLayerId, "3d");
-          },
         },
       ],
     },
@@ -59,15 +50,71 @@
     return `${area}:${stage}`;
   }
 
+  function buildSendToActions(currentArea, currentStage) {
+    const actions = [];
+    const areas = Core.AREAS || [];
+    const stagesMap = Core.STAGES_BY_AREA || {};
+
+    areas.forEach((targetArea) => {
+      const targetStages = Array.isArray(stagesMap[targetArea.id]) ? stagesMap[targetArea.id] : [];
+
+      if (targetArea.id !== currentArea) {
+        // Ação rápida para o estágio padrão do módulo destino
+        actions.push({
+          id: `send-to-${targetArea.id}-default`,
+          group: "Enviar para Módulo",
+          name: `Enviar para ${targetArea.label}`,
+          desc: `Transfere o layout e todos os elementos ativos para ${targetArea.label}`,
+          buttonLabel: "Enviar",
+          action: () => {
+            Core.sendAssetTo?.(targetArea.id);
+            close();
+          },
+        });
+      }
+
+      // Opções granulares para cada estágio específico (inclusive dentro do mesmo módulo)
+      targetStages.forEach((st) => {
+        if (targetArea.id === currentArea && st.id === currentStage) return;
+        actions.push({
+          id: `send-to-${targetArea.id}-${st.id}`,
+          group: `Enviar · ${targetArea.label}`,
+          name: `${targetArea.label} → ${st.label}`,
+          desc: `Envia o layout estrutural e os objetos diretamente para ${targetArea.label} (${st.label})`,
+          buttonLabel: "Enviar",
+          action: () => {
+            Core.sendAssetTo?.(targetArea.id, { targetStage: st.id });
+            close();
+          },
+        });
+      });
+    });
+
+    return actions;
+  }
+
   function getContextData() {
     const key = getContextKey();
-    if (CONTEXT_DATA[key]) return { key, ...CONTEXT_DATA[key] };
-    const meta = Core.getAreaMeta(Core.state.activeArea);
-    const stage = Core.getStageMeta?.(Core.state.activeArea);
+    const currentArea = Core.state.activeArea || "vector";
+    const currentStage =
+      Core.state.activeStageByArea?.[currentArea] || Core.getStageMeta?.(currentArea)?.id || "normal";
+    const sendActions = buildSendToActions(currentArea, currentStage);
+
+    if (CONTEXT_DATA[key]) {
+      return {
+        key,
+        title: CONTEXT_DATA[key].title,
+        extras: [...sendActions, ...(CONTEXT_DATA[key].extras || [])],
+      };
+    }
+
+    const meta = Core.getAreaMeta(currentArea);
+    const stage = Core.getStageMeta?.(currentArea);
     return {
       key,
       title: `${meta?.label || "Contexto"} · ${stage?.label || "Local"}`,
       extras: [
+        ...sendActions,
         {
           id: `${key}-base-extra`,
           group: "Ferramentas Avulsas",
@@ -80,7 +127,7 @@
   }
 
   let panelEl = null;
-  let activeMode = null; // "extras"
+  let activeMode = null;
   let activeSubTab = "all";
   let searchQuery = "";
 
@@ -110,19 +157,20 @@
       const matchSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
-        (item.desc && item.desc.toLowerCase().includes(q));
+        (item.desc && item.desc.toLowerCase().includes(q)) ||
+        (item.group && item.group.toLowerCase().includes(q));
       return matchTab && matchSearch;
     });
 
     panelEl.innerHTML = `
       <div class="rset-card">
         <div class="rset-header">
-          <span class="rset-title">Ferramentas Avulsas · ${ctx.title}</span>
+          <span class="rset-title">Contexto &amp; Enviar para · ${ctx.title}</span>
           <button type="button" class="rset-close" data-close title="Fechar">✕</button>
         </div>
 
         <div class="rset-search-wrap">
-          <input type="search" class="rset-search" placeholder="Pesquisar ferramenta..." value="${searchQuery.replace(/"/g, "&quot;")}" />
+          <input type="search" class="rset-search" placeholder="Pesquisar ação, módulo ou estágio..." value="${searchQuery.replace(/"/g, "&quot;")}" />
         </div>
 
         ${
@@ -147,7 +195,7 @@
               ? `<div class="rset-empty">Nada encontrado neste contexto.</div>`
               : `
                 <div class="rset-group">
-                  <div class="rset-group-title">Ações e portas deste contexto</div>
+                  <div class="rset-group-title">Enviar para outros módulos/estágios &amp; ações locais</div>
                   <div class="rset-group-box">
                     ${filtered
                       .map(
@@ -158,7 +206,7 @@
                           <div class="rset-row-note">${item.desc || ""}</div>
                         </div>
                         <button type="button" class="rset-action-btn" data-run-ctx="${i}">
-                          Abrir
+                          ${item.buttonLabel || "Abrir"}
                         </button>
                       </div>
                     `
